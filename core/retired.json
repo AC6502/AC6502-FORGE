@@ -1,0 +1,21 @@
+{
+ "_about": "Names that were retired: a path, a command or a file that moved or went. forge check retired-names fails on one left in any tracked text of any repository here, so a rename isn't finished until the last mention is. old is a regular expression; now is what to write. When something is renamed, add it here in the same piece of work. The bench's records (Bench/) are kept as written.",
+ "names": [
+  {
+   "old": "\\bTools/(bench|bios|board-images|bom|build-notes|cad|cardedge|consistency|data|firmware|forge|jumpers|library|logos|measure|offboard|printed|production|revision-audit|schematic|work|README\\.md|common\\.py|cache\\.py|sync\\.py)\\b",
+   "now": "AC6502-FORGE's folder of that name (Data/ in the KiCad repositories)",
+   "since": "2026-12-11"
+  },
+  {
+   "old": "\\bcheck-copies\\b|\\bcheck-shared\\b",
+   "now": "forge check copies",
+   "since": "2026-12-11"
+  },
+  {
+   "old": "\\bcheck-include\\.py\\b",
+   "now": "forge check bios-include",
+   "since": "2026-12-11"
+  }
+ ],
+ "exceptions": {}
+}

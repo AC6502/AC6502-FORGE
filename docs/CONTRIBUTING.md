@@ -32,6 +32,10 @@ Everything in [Set it up](../README.md#set-it-up). For a change that reaches eve
   any repository without it.
 - **The family's standards live here,** such as the parts catalog ([bom/catalog.json](../bom/catalog.json)), the card
   edge and the plates' measurements. One board's facts live in its repository's `Data/`.
+- **A rename ends in [core/retired.json](../core/retired.json).** Add the old name there in the same change, and
+  `forge check retired-names` finds every mention left in any repository.
+- **An exception names its issue.** A check that lets something wait says which GitHub issue ends the wait, and fails
+  when the exception is no longer needed.
 - **A check says what is wrong and where,** in one line, and writes nothing the repository tracks.
 - US English, and the names: AC6502 (the family), A.C. Wright (the author), A.C. Wright Design (the copyright holder).
 

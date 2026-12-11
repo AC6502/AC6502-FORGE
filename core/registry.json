@@ -1338,11 +1338,7 @@
    "code": [
     "FORGE:core/checks.py"
    ],
-   "check": "core/checks.py:plan_refs",
-   "allow": {
-    "Firmware/SCP Controller/tests/bios/test_bios.c": "a test's comment cites a plan item; the built .uf2 carries the hash of every source beside it, tests included (firmware/twins.py), so changing it means building and releasing the firmware again: the owner's call",
-    "Firmware/ASDA Controller/tests/bios/test_bios.c": "the SCP Controller's twin, the same comment"
-   }
+   "check": "core/checks.py:plan_refs"
   },
   "forge-scope": {
    "about": "forge marks exactly what an edit affects: each edit in scope.json (core/checks.py:scope).",
@@ -1393,7 +1389,7 @@
    "check": "bios-include/include.py:check"
   },
   "forge-plan-refs": {
-   "about": "No text here cites a plan kept outside the repositories (core/checks.py:plan_refs).",
+   "about": "No text here cites a plan kept outside the repositories (core/checks.py:plan_refs). allow: the two files that say what must not be cited.",
    "repo": "FORGE",
    "inputs": [
     "*"
@@ -1402,10 +1398,56 @@
     "FORGE:core/checks.py"
    ],
    "check": "core/checks.py:plan_refs",
-   "allow": {
-    "common.py": "says what must not be cited",
-    "core/checks.py": "says what must not be cited"
-   }
+   "allow": [
+    "common.py",
+    "core/checks.py"
+   ]
+  },
+  "retired-names": {
+   "about": "No tracked text in any repository names something retired: an old path, command or file (core/retired.json, core/checks.py:retired).",
+   "repo": "FORGE",
+   "inputs": [
+    "core/retired.json",
+    "ACE:*",
+    "ASM:*",
+    "BAS:*",
+    "BASTOK:*",
+    "BIN:*",
+    "BIOS:*",
+    "C:*",
+    "CFFS:*",
+    "COB:*",
+    "CRT:*",
+    "DEV:*",
+    "DOCS:*",
+    "EMULATOR:*",
+    "FORGE:*",
+    "KIM:*",
+    "KIMULATOR:*",
+    "NOP:*",
+    "PICOCALC:*",
+    "PICOVDP:*",
+    "PRG:*",
+    "VCS:*",
+    "WOZMON:*",
+    "WWW:*",
+    "WIZARDSLAB:*"
+   ],
+   "code": [
+    "FORGE:core/checks.py"
+   ],
+   "check": "core/checks.py:retired"
+  },
+  "pending-issues": {
+   "about": "Every board a check lets wait names the GitHub issue that ends the wait (core/checks.py:pending).",
+   "inputs": [
+    "Data/cardedge.json",
+    "Data/logos.json"
+   ],
+   "code": [
+    "FORGE:core/checks.py"
+   ],
+   "check": "core/checks.py:pending"
   }
  },
  "apply": {

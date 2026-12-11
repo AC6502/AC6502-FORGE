@@ -8,6 +8,8 @@ returns its faults, one line each; none is a pass. forge check runs them (regist
                    the repositories: but Hardware/ (KiCad's files; a made revision's are as made) and Bench/ (the bench
                    record, kept as written); a repository's own PLAN.md (AC6502-VCS's, the Flash Cart contract) may be
                    cited
+  retired(ctx)     no tracked text in any repository names something retired (retired.json)
+  pending(ctx)     every board a check lets wait names the issue that ends the wait
   guide_lines(ctx) every computer has a build guide for each revision line, rev10.py and rev11.py in
                    Data/build-notes/, even one with no hand work (owner)
   revision(ctx)    one board revision's derived files against its PCB: bom.csv, positions.csv, a socket under every
@@ -40,7 +42,7 @@ def plan_refs(ctx):
     files = subprocess.run(['git', '-C', ctx.root, 'ls-files', '-co', '--exclude-standard'], capture_output=True,
                            text=True).stdout.split('\n')
     own = 'PLAN.md' in files
-    allow = set(ctx.spec.get('allow', {}))
+    allow = set(ctx.spec.get('allow', []))
     out = []
     for f in files:
         if not f.endswith(_TEXT) or f.startswith(('Hardware/', 'Bench/')) or f in allow \
@@ -53,6 +55,48 @@ def plan_refs(ctx):
             m = _PLAN.search(line)
             if m:
                 out.append(f'{f}:{i + 1}: cites {m.group(0)}')
+    return out
+
+
+ISSUE = re.compile(r'^(?:AC6502-)?[A-Z]+#\d+$')
+
+
+def excused(entries, what):
+    """(the paths excused, the faults): every exception names the issue that ends it, so none is a place to forget one."""
+    bad = [f'{what}: the exception for {p} must name its issue ("issue": "AC6502-XXX#12")'
+           for p, e in entries.items() if not (isinstance(e, dict) and ISSUE.match(e.get('issue', '')) and e.get('why'))]
+    return set(entries), bad
+
+
+def retired(ctx):
+    """No tracked text of any repository beside this one names something retired (core/retired.json)."""
+    d = json.load(open(os.path.join(HERE, 'retired.json')))
+    allow, out = excused(d['exceptions'], 'core/retired.json')
+    used = set()
+    top = os.path.dirname(TOOLS)
+    for repo in sorted(os.path.basename(r) for r in glob.glob(f'{top}/AC6502-*') + [f'{top}/WIZARDSLAB'] if os.path.isdir(f'{r}/.git')):
+        for n in d['names']:
+            r = subprocess.run(['git', '-C', f'{top}/{repo}', 'grep', '--untracked', '-nIP', n['old'], '--', ':!Bench/',
+                                *([':!core/retired.json'] if repo == 'AC6502-FORGE' else [])], capture_output=True, text=True, errors='replace')
+            if r.returncode > 1:
+                out.append(f'{repo}: git grep failed: {r.stderr.strip()[-200:]}')
+            for line in r.stdout.splitlines():
+                f, at, text = line.split(':', 2)
+                if f'{repo}/{f}' in allow:
+                    used.add(f'{repo}/{f}')
+                    continue
+                out.append(f"{repo}/{f}:{at}: {re.search(n['old'], text).group(0)} was retired {n['since']}: now {n['now']}")
+    return out + [f'core/retired.json: {p} no longer needs its exception: remove it' for p in sorted(allow - used)]
+
+
+def pending(ctx):
+    """Every board a check lets wait ("pending" in Data/cardedge.json and Data/logos.json) names the issue that ends the wait."""
+    out = []
+    for f in ('cardedge.json', 'logos.json'):
+        p = ctx.path(f'Data/{f}')
+        for k, why in (json.load(open(p)).get('pending', {}) if os.path.exists(p) else {}).items():
+            if not re.search(r'\bAC6502-[A-Z]+#\d+\b', str(why)):
+                out.append(f'Data/{f}: pending {k} names no issue (AC6502-XXX#12)')
     return out
 
 

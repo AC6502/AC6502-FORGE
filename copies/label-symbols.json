@@ -1,0 +1,26 @@
+{
+ "why": "The cartridge label symbols that a label program draws with. forge makes the originals, in AC6502-VCS (cart-symbols): change Symbols.json there, then copy them.",
+ "same": [
+  [
+   "VCS:CAD/Parts/Cart Shell/Symbols/JOY or KEY outline.svg",
+   "ASM:BankedDemo/labels/art/JOY or KEY outline.svg"
+  ],
+  [
+   "VCS:CAD/Parts/Cart Shell/Symbols/SER outline.svg",
+   "ASM:BankedDemo/labels/art/SER outline.svg"
+  ],
+  [
+   "VCS:CAD/Parts/Cart Shell/Symbols/TMS or VDP.svg",
+   "ASM:BankedDemo/labels/art/TMS or VDP.svg",
+   "WIZARDSLAB:labels/art/TMS or VDP.svg"
+  ],
+  [
+   "VCS:CAD/Parts/Cart Shell/Symbols/JOY or KEY.svg",
+   "WIZARDSLAB:labels/art/JOY or KEY.svg"
+  ],
+  [
+   "VCS:CAD/Parts/Cart Shell/Symbols/SID outline.svg",
+   "WIZARDSLAB:labels/art/SID outline.svg"
+  ]
+ ]
+}

@@ -48,6 +48,8 @@ def registry(part='kinds'):
 
 
 def root(repo):
+    if repo == 'WIZARDSLAB':        # the one repository here without the family's prefix
+        return f'{K}{repo}'
     return TOOLS if repo == 'FORGE' else f'{K}AC6502-{repo}'
 
 
