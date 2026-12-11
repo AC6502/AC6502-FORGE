@@ -65,6 +65,10 @@ the logos' places, the production settings, the firmware twins, each plate's dat
 its shared parts) run as they are. The machine's own test suite, `Tests/check-schematics.mjs` in the ACE, COB and KIM,
 runs when its schematics change. The revision audit runs first. A check never writes a file the repository tracks.
 
+The checks between repositories are forge's own targets: `copies` (files kept the same in more than one repository) and
+`bios-include` (the 6502 includes against a BIOS build). Run them from AC6502-FORGE or any repository that isn't a KiCad one, or as
+`FORGE:copies`; `--all` includes them.
+
 `forge-scope` is the check on `forge` itself. `scope.json` lists edits and exactly what each may mark (the Cart Shell's data, a part moved
 on the ACE Board, a plate's data). It fails if an edit marks more or less, or if a target's listed tooling isn't what it loads.
 

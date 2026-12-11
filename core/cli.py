@@ -39,7 +39,7 @@ os.environ['FORGE_CLI'] = '1'       # common.py: this run may start outside ever
 from common import ALL, K, THIS, present  # noqa: E402
 
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
-REPO_PREFIX = re.compile(r'^(ALL|FORGE|' + '|'.join(ALL) + r'):(.*)$')
+REPO_PREFIX = re.compile(r'^(ALL|[A-Z][A-Z0-9]*):(.*)$')
 VENV = os.path.join(TOOLS, 'work', 'venv', 'bin', 'python')
 
 
@@ -64,11 +64,20 @@ def env(repo):
 
 
 def this():
-    """The repository a name with no REPO: in front is in."""
+    """The repository a name with no REPO: in front is in. In any other AC6502 repository it's forge's own, which holds the
+    checks between repositories."""
     if not THIS:
+        d = os.path.realpath(os.getcwd())
+        if d.startswith(os.path.realpath(K) + '/AC6502-'):
+            return 'FORGE'
         raise SystemExit('forge: which repository? Run it from inside one, put REPO: in front of the name '
                          '("COB:Backplane/1.1"), or give --repo or --all')
     return THIS
+
+
+def everywhere():
+    """Every repository with targets: the KiCad repositories here, and forge's own."""
+    return (*present(), 'FORGE')
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -134,7 +143,7 @@ def hits(pats, repo, values):
         only = pat.startswith('exists:')
         repos, p = where(fill(pat[len('exists:'):] if only else pat, values), repo)
         for r in repos:
-            if r == 'FORGE' or r in present():
+            if os.path.isdir(root(r)):
                 out += [(r, f) for f, how in sorted(changes(r).items()) if matches(p, f) and (how != 'M' or not only)]
     return list(dict.fromkeys(out))
 
@@ -169,7 +178,8 @@ class Target:
 
     def inputs(self):
         own = [self.data_path] if self.data_path else []
-        return own + self.spec.get('inputs', []) + self.data.get('inputs', []) + self.board_files()
+        same = [f for g in self.data.get('same', []) for f in (g['files'] if isinstance(g, dict) else g)]     # copies/*.json
+        return own + self.spec.get('inputs', []) + self.data.get('inputs', []) + same + self.board_files()
 
     def board_files(self):
         """The measured data of the boards the target's data names, for a kind whose registry entry says which of it
@@ -256,6 +266,8 @@ def targets(repos):
     for repo in repos:
         d = root(repo)
         for kind, spec in kinds.items():
+            if (repo == 'FORGE') != (spec.get('repo') == 'FORGE'):      # a check between repositories is forge's own
+                continue
             if spec.get('when') and not os.path.exists(os.path.join(d, spec['when'])):
                 continue
             eaches = spec.get('each')
@@ -517,7 +529,7 @@ def in_venv():
 
 def scope(a):
     if a.all or (not THIS and getattr(a, 'targets', None)):      # outside every repository, each name says which
-        return present()
+        return everywhere()
     return [this()]
 
 
@@ -566,7 +578,7 @@ def cmd_list(a):
 
 
 def cmd_explain(a):
-    ts = assess(targets(present()))
+    ts = assess(targets(everywhere()))
     t = select(ts, [a.target])
     if len(t) != 1:
         raise SystemExit(f'forge explain: {a.target} names {len(t)} targets; name one')
@@ -629,7 +641,7 @@ def reads(t, written):
 
 
 def cmd_make(a):
-    ts = [t for t in assess(targets(present())) if t.buildable()]
+    ts = [t for t in assess(targets(everywhere())) if t.buildable()]
     chosen = select([t for t in ts if t.repo in scope(a) or a.targets], a.targets)
     todo = order([t for t in chosen if (a.force and a.targets) or any(w in ('data', 'code', 'after') for w, _ in t.reasons)])
     if todo and not a.dry_run and stop('make', [t.id for t in todo], a, None if a.targets or a.changed else
@@ -710,7 +722,7 @@ def cmd_check(a):
     """The checks of what changed since origin/main (or of every target, --every): a make kind made in memory and
     compared with its files; every other kind's check run, the audit first, the commands four at a time."""
     import concurrent.futures
-    ts = assess(targets(present()))
+    ts = assess(targets(everywhere()))
     chosen = select([t for t in ts if (t.repo in scope(a) or a.targets) and t.checkable()], a.targets)
     if not a.targets and not a.every:
         chosen = [t for t in chosen if due(t)]
@@ -874,7 +886,7 @@ def main(argv=None):
         if targets_arg:
             s.add_argument('targets', nargs='*', metavar='TARGET')
         s.add_argument('--all', action='store_true', help='every repository checked out beside this one')
-        s.add_argument('--repo', choices=ALL, help='one repository')
+        s.add_argument('--repo', choices=(*ALL, 'FORGE'), help='one repository')
         s.add_argument('--fetch', action='store_true', help='git fetch each repository first')
         s.add_argument('--json', action='store_true', help='machine-readable output')
     s = sub.add_parser('status', help="what's stale, and why")

@@ -1,0 +1,17 @@
+{
+ "why": "A RAM program's linker config, in AC6502-PRG and AC6502-ASM; and the bench programs' config and include, from AC6502-PICOVDP's tests/machine.",
+ "same": [
+  [
+   "PRG:6502.cfg",
+   "ASM:6502.cfg"
+  ],
+  [
+   "PICOVDP:tests/machine/prg.cfg",
+   "FORGE:bench/lib/prg.cfg"
+  ],
+  [
+   "PICOVDP:tests/machine/machine.inc",
+   "FORGE:bench/lib/machine.inc"
+  ]
+ ]
+}

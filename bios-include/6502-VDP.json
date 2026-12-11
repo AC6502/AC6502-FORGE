@@ -1,0 +1,7 @@
+{
+ "why": "The BIOS 2.x include against the BIOS release it describes, and AC6502-PICOVDP's SPEC.md.",
+ "include": "ASM:6502-VDP.inc",
+ "bios": "v2.2.0",
+ "spec": "PICOVDP:SPEC.md",
+ "allow": []
+}

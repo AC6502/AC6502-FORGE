@@ -1,0 +1,23 @@
+{
+ "why": "The Flash Cart's linker configs. AC6502-CRT's tools/make-cart-cfg.mjs makes them (make configs there): change that, then copy them.",
+ "same": [
+  [
+   "CRT:6502-128K.cfg",
+   "ASM:6502-128K.cfg"
+  ],
+  [
+   "CRT:6502-256K.cfg",
+   "ASM:6502-256K.cfg"
+  ],
+  [
+   "CRT:6502-512K.cfg",
+   "ASM:6502-512K.cfg",
+   "FORGE:bench/lib/6502-512K.cfg"
+  ],
+  [
+   "CRT:6502-1M.cfg",
+   "ASM:6502-1M.cfg",
+   "FORGE:bench/lib/6502-1M.cfg"
+  ]
+ ]
+}

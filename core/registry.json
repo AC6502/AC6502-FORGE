@@ -1,5 +1,5 @@
 {
- "_about": "What forge makes, as data: one entry a kind of target. each: the file a target exists for, its {placeholders} naming the target (none: one target a repository). when: a path the repository must have for the kind to apply. inputs: the data a target is made from; outputs: what it writes; code: the tooling that makes it. A path is this repository's; ALL:path is that path in every repository checked out beside it, REPO:path one repository's, FORGE:path one in AC6502-FORGE, where the tooling and the family's standards are. The data files in Data/ are merged across repositories but split back by key, each repository's file holding its own boards, so a kind that reads only its own repository's entries names only its own file. A path ending in / is everything under it; *, ? and [] match as in a shell, * across folders too; exists:path counts only a file added or deleted, for a kind that reads which files there are, not what's in them. A board another repository's part is made from (the KIM's four-board build, the shared Keyboard Jig) is named here until each CAD part names its own inputs. needs: kinds whose outputs this kind reads, which are made first and make it stale in turn. build: the command, run from the repository's root, {repo} and the placeholders filled in; or make: a Python function (path.py:name, in AC6502-FORGE) forge runs itself, which returns the files and is given the target's data file (data, or the each file when it is JSON; data_kind, a kind its data file must name). derive: a function that proposes the data file anew, by the rules, for review. boards: the files of a board's measured data (CAD/Boards/<Board>/Rev X/) a kind reads, for the boards and revisions its data file names; its alternatives and off_plate boards aren't counted. One kind is one output. A part's data file may name more inputs in its own \"inputs\" list, and the files its shape was derived from in \"derived\": \"from\". Edit this file, not cli.py, to change what forge knows. check: how forge check proves a target, run when its inputs or code changed: a command (from the repository's root; a path starting FORGE: is AC6502-FORGE's, one starting Tests/ the repository's own) that exits 0 on a pass, or a function (path.py:name) that returns its faults. A kind with a check and no build or make is only checked; a make kind is checked by making it in memory and comparing (forge check).",
+ "_about": "What forge makes, as data: one entry a kind of target. each: the file a target exists for, its {placeholders} naming the target (none: one target a repository). when: a path the repository must have for the kind to apply. repo: FORGE for a check between repositories, whose targets are AC6502-FORGE's own. inputs: the data a target is made from; outputs: what it writes; code: the tooling that makes it. A path is this repository's; ALL:path is that path in every repository checked out beside it, REPO:path one repository's, FORGE:path one in AC6502-FORGE, where the tooling and the family's standards are. The data files in Data/ are merged across repositories but split back by key, each repository's file holding its own boards, so a kind that reads only its own repository's entries names only its own file. A path ending in / is everything under it; *, ? and [] match as in a shell, * across folders too; exists:path counts only a file added or deleted, for a kind that reads which files there are, not what's in them. A board another repository's part is made from (the KIM's four-board build, the shared Keyboard Jig) is named here until each CAD part names its own inputs. needs: kinds whose outputs this kind reads, which are made first and make it stale in turn. build: the command, run from the repository's root, {repo} and the placeholders filled in; or make: a Python function (path.py:name, in AC6502-FORGE) forge runs itself, which returns the files and is given the target's data file (data, or the each file when it is JSON; data_kind, a kind its data file must name). derive: a function that proposes the data file anew, by the rules, for review. boards: the files of a board's measured data (CAD/Boards/<Board>/Rev X/) a kind reads, for the boards and revisions its data file names; its alternatives and off_plate boards aren't counted. One kind is one output. A part's data file may name more inputs in its own \"inputs\" list, and the files its shape was derived from in \"derived\": \"from\". Edit this file, not cli.py, to change what forge knows. check: how forge check proves a target, run when its inputs or code changed: a command (from the repository's root; a path starting FORGE: is AC6502-FORGE's, one starting Tests/ the repository's own) that exits 0 on a pass, or a function (path.py:name) that returns its faults. A kind with a check and no build or make is only checked; a make kind is checked by making it in memory and comparing (forge check).",
  "kinds": {
   "production": {
    "about": "A board revision's production files: for one drawn and not yet ordered, the zip and its CSVs from the Fabrication Toolkit run headlessly; for one made or ordered, only bom.csv (production/revision.py:production).",
@@ -1369,6 +1369,43 @@
     "FORGE:core/checks.py"
    ],
    "check": "core/checks.py:loaded"
+  },
+  "copies": {
+   "about": "Files kept the same in more than one repository, one set a file in copies/ (copies/copies.py).",
+   "repo": "FORGE",
+   "each": "copies/{set}.json",
+   "code": [
+    "FORGE:copies/copies.py"
+   ],
+   "check": "copies/copies.py:check"
+  },
+  "bios-include": {
+   "about": "A 6502 include against a build of the BIOS release it describes, and AC6502-PICOVDP's SPEC.md (bios-include/include.py). Needs cc65.",
+   "repo": "FORGE",
+   "each": "bios-include/{include}.json",
+   "inputs": [
+    "ASM:{include}.inc",
+    "PICOVDP:SPEC.md"
+   ],
+   "code": [
+    "FORGE:bios-include/include.py"
+   ],
+   "check": "bios-include/include.py:check"
+  },
+  "forge-plan-refs": {
+   "about": "No text here cites a plan kept outside the repositories (core/checks.py:plan_refs).",
+   "repo": "FORGE",
+   "inputs": [
+    "*"
+   ],
+   "code": [
+    "FORGE:core/checks.py"
+   ],
+   "check": "core/checks.py:plan_refs",
+   "allow": {
+    "common.py": "says what must not be cited",
+    "core/checks.py": "says what must not be cited"
+   }
   }
  },
  "apply": {

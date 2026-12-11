@@ -1,0 +1,21 @@
+{
+ "why": "The ACE includes: the Kernal's jump table, the hardware and its constants, for BIOS 1.x (6502.inc) and 2.x (6502-VDP.inc). No one of them is the original: a change is made in all of them.",
+ "same": [
+  [
+   "ASM:6502.inc",
+   "CRT:6502.inc",
+   "PRG:6502.inc",
+   "BIN:6502.inc",
+   "C:6502.inc"
+  ],
+  [
+   "ASM:6502-VDP.inc",
+   "CRT:6502-VDP.inc",
+   "PRG:6502-VDP.inc",
+   "BIN:6502-VDP.inc",
+   "C:6502-VDP.inc",
+   "DOCS:samples/lib/6502-VDP.inc",
+   "FORGE:bench/lib/6502-VDP.inc"
+  ]
+ ]
+}

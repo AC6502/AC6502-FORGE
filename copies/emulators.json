@@ -1,0 +1,48 @@
+{
+ "why": "The parts the ACE and the KIM have in common, in the two emulators. A fix in one is made in the other. src/tests/CPU.test.ts isn't one of them: a comment differs, on how each machine counts cycles.",
+ "same": [
+  [
+   "EMULATOR:src/core/CPU.ts",
+   "KIMULATOR:src/core/CPU.ts"
+  ],
+  [
+   "EMULATOR:src/tests/W65C02S.test.ts",
+   "KIMULATOR:src/tests/W65C02S.test.ts"
+  ],
+  [
+   "EMULATOR:src/tests/Interrupts.test.ts",
+   "KIMULATOR:src/tests/Interrupts.test.ts"
+  ],
+  [
+   "EMULATOR:src/tests/conformance/",
+   "KIMULATOR:src/tests/conformance/"
+  ],
+  [
+   "EMULATOR:jest.conformance.cjs",
+   "KIMULATOR:jest.conformance.cjs"
+  ],
+  [
+   "EMULATOR:scripts/fetch-conformance-tests.mjs",
+   "KIMULATOR:scripts/fetch-conformance-tests.mjs"
+  ],
+  [
+   "EMULATOR:src/core/IO/ACIA.ts",
+   "KIMULATOR:src/core/IO/ACIA.ts"
+  ],
+  [
+   "EMULATOR:src/tests/IO/ACIA.test.ts",
+   "KIMULATOR:src/tests/IO/ACIA.test.ts"
+  ],
+  [
+   "EMULATOR:src/core/IO/SerialCard.ts",
+   "KIMULATOR:src/core/IO/SerialCard.ts"
+  ],
+  {
+   "files": [
+    "EMULATOR:src/tests/IO/SerialCard.test.ts",
+    "KIMULATOR:src/tests/IO/SerialCard.test.ts"
+   ],
+   "above": "// Everything above is the chip and the card table"
+  }
+ ]
+}
