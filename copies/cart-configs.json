@@ -12,7 +12,8 @@
   [
    "CRT:6502-512K.cfg",
    "ASM:6502-512K.cfg",
-   "FORGE:bench/lib/6502-512K.cfg"
+   "FORGE:bench/lib/6502-512K.cfg",
+   "DOCS:samples/lib/6502-512K.cfg"
   ],
   [
    "CRT:6502-1M.cfg",
