@@ -151,7 +151,7 @@ def derive(ctx):
            **({'grow': t.std['top']['enclosure_grow']} if enclosure else {}),
            'rot': q.rot, 'size': [r3(W), r3(H)], 'outline': sh['outline'], 'openings': openings, 'holes': holes,
            'covers': covers,
-           'derived': {'from': sources + ['Tools/cad/standards.json'],
+           'derived': {'from': sources + ['FORGE:cad/standards.json'],
                        'notes': list(dict.fromkeys(rep['notes']))}}
     return {ctx.data_path: dump(out)}
 
@@ -214,7 +214,7 @@ def derive_group(ctx):
            'sheet': t.std['sheet'], 'material': t.std['material'], 'standoff': t.std['standoff'],
            'grow': t.std['top']['enclosure_grow'], 'rot': 0, 'size': [r3(W), r3(H)], 'outline': sh['outline'],
            'openings': openings, 'holes': holes, 'covers': covers,
-           'derived': {'from': sources + ['Tools/cad/standards.json'],
+           'derived': {'from': sources + ['FORGE:cad/standards.json'],
                        'notes': list(dict.fromkeys(rep['notes']))}}
     return {ctx.data_path: dump(out)}
 
@@ -270,7 +270,7 @@ def flat(d):
 def cut_svg(d, data_name):
     W, H = d['size']
     out = ['<?xml version="1.0" encoding="utf-8"?>',
-           f'<!-- Made by Tools/forge from {data_name}, beside it. Edit that, not this file. -->',
+           f'<!-- Made by forge from {data_name}, beside it. Edit that, not this file. -->',
            (f'<!-- The {d["name"]} enclosure\'s top, over {", ".join(d["boards"])}, seen from above, as the boards sit in it. {d["sheet"]:g} mm {d["material"]}. -->'
             if 'boards' in d else
             f'<!-- {d["board"]} Rev {d["rev"]}: its enclosure\'s top, seen from above, as the board sits in it. {d["sheet"]:g} mm {d["material"]}. -->'

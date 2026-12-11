@@ -267,7 +267,7 @@ def svg(repo, sheet):
     t(PW - mx, PH - my - 2, '© 2026 A.C. Wright Design', 3, 'end', GRAY)
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW:g}mm" height="{PH:g}mm" viewBox="0 0 {PW:g} {PH:g}" '
             f'font-family="Helvetica, Arial, sans-serif">'
-            f'<!-- Made by Tools/forge from {src} and CAD/Parts/Keycaps/Keycaps.json. Edit those, not this file. '
+            f'<!-- Made by forge from {src} and CAD/Parts/Keycaps/Keycaps.json. Edit those, not this file. '
             f'Spacing kept: {s:.3f} of the keyboard\'s. -->'
             f'<rect width="{PW:g}" height="{PH:g}" fill="#fff"/>')
     return head + '\n'.join(o) + '</svg>\n'
@@ -292,7 +292,7 @@ def check(repo):
                                f"so the {sh['name']} keycap sheet doesn't fit it")
         for k in ref:
             if k.legend and len(k.legend) > 1 and k.legend not in ARROWS and not re.fullmatch(r'[A-Z0-9 ]+', k.legend):
-                bad.append(f"{repo}: {first['board']}'s key {k.value!r} has no printed form: add it to Tools/cad/keycaps.json")
+                bad.append(f"{repo}: {first['board']}'s key {k.value!r} has no printed form: add it to cad/keycaps.json")
         if sh.get('shift'):
             try:
                 if not shift_map(repo, sh['shift']):

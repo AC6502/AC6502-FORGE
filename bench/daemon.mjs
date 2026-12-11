@@ -11,7 +11,7 @@
 //                       for the loader's banner first, so the run goes only to a machine just started
 //
 // Each finished run is saved as NAME-STAMP-LABEL.txt and .json in the session's folder, and the
-// session's entry in Bench/LOG.md is rewritten. The queue is Tools/work/bench/queue/: NAME.job waits, .taken
+// session's entry in Bench/LOG.md is rewritten. The queue is work/bench/queue/: NAME.job waits, .taken
 // was sent, .done names the summary, .failed says why.
 
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'

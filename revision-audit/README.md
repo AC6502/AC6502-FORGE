@@ -1,6 +1,6 @@
 # The revision audit
 
-`audit.py` checks every board revision against the family's standard. [Tools/README.md](../README.md) says what each
+`audit.py` checks every board revision against the family's standard. [docs/tools.md](../docs/tools.md) says what each
 script in this folder does. This file gives the rules for the parts of a board the audit reads that the boards' own
 files don't explain.
 

@@ -232,7 +232,7 @@ def plate_svg(a):
     t(SW - 12, SH - 6, '© ' + a.get('drawing', {}).get('year', '2026') + ' A.C. Wright Design', 3, 'end', GRAY)
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW:g} {SH:g}" width="{SW:g}mm" height="{SH:g}mm" '
             f'font-family="Helvetica, Arial, sans-serif">'
-            f'<!-- Made by Tools/forge from {a["_data"]}. Edit that, not this file. -->'
+            f'<!-- Made by forge from {a["_data"]}. Edit that, not this file. -->'
             '<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
             f'<path d="M0,1 L9,5 L0,9z" fill="{DIM}"/></marker>'
             '<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
@@ -422,7 +422,7 @@ def jig_svg(a, name, spec, g):
     t(SW - 12, SH - 6, '© 2026 A.C. Wright Design', 3, 'end', GRAY)
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW:g} {SH:g}" width="{SW:g}mm" height="{SH:g}mm" '
             f'font-family="Helvetica, Arial, sans-serif">'
-            f'<!-- Made by Tools/forge from CAD/Parts/{name}/{name}.json. Edit that, not this file. -->'
+            f'<!-- Made by forge from CAD/Parts/{name}/{name}.json. Edit that, not this file. -->'
             '<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
             f'<path d="M0,1 L9,5 L0,9z" fill="{DIM}"/></marker></defs>'
             f'<rect width="{SW:g}" height="{SH:g}" fill="#fff"/>')
@@ -732,7 +732,7 @@ def base_svg(a, board, rev, spec, g):
     t(SW - 12, SH - 6, '© 2026 A.C. Wright Design', 3, 'end', GRAY)
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW:g} {SH:g}" width="{SW:g}mm" height="{SH:g}mm" '
             f'font-family="Helvetica, Arial, sans-serif">'
-            f'<!-- Made by Tools/forge from CAD/Enclosures/{board}/Base.json. Edit that, not this file. -->'
+            f'<!-- Made by forge from CAD/Enclosures/{board}/Base.json. Edit that, not this file. -->'
             '<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
             f'<path d="M0,1 L9,5 L0,9z" fill="{DIM}"/></marker></defs>'
             f'<rect width="{SW:g}" height="{SH:g}" fill="#fff"/>')

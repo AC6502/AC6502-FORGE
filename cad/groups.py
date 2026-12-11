@@ -154,7 +154,7 @@ def stl_bytes(a, spec):
     if not p.is_valid:
         raise SystemExit(f"{spec['name']} base: the solid build123d made is not valid")
     verts, tris = p.tessellate(0.02, 0.2)
-    head = b'Base.stl: made by Tools/forge'.ljust(80, b' ')
+    head = b'Base.stl: made by forge'.ljust(80, b' ')
     body = bytearray()
     for a_, b_, c_ in tris:
         A, B, C = verts[a_], verts[b_], verts[c_]

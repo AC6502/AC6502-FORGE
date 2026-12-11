@@ -5,7 +5,7 @@
                                     Libraries/6502 Logos.pretty/, and with --png its picture into CAD/Logos/<Board>/
   generate.py --check [--all]       generate every logo in the 6502 Logos libraries and compare it with the
                                     library's footprint by geometry; exit 1 on a difference that isn't in
-                                    Tools/data/logos.json "differences". forge check runs it.
+                                    Data/logos.json "differences". forge check runs it.
   generate.py --report [--all]      the same, printing every logo's measures
   generate.py --rewrite [--all]     draw every logo in the 6502 Logos libraries afresh, in place, with its picture
                                     in CAD/Logos/<Board>/6502 <Board>.png (any other picture there is removed)
@@ -29,7 +29,7 @@ of the BOM and the placement file.
 
 The check: each library footprint is matched to the logo generated from its name and height, letter by letter. Its
 size must agree to design.json "size_tolerance" and each letter's outline to "outline_tolerance" times H (the furthest any
-point of either outline is from the other's, after the two logos' printed shapes are centered on each other). A difference that the owner has ruled on is listed in Tools/data/logos.json "differences", with the ruling.
+point of either outline is from the other's, after the two logos' printed shapes are centered on each other). A difference that the owner has ruled on is listed in Data/logos.json "differences", with the ruling.
 """
 import os, re, sys, json, glob, math, subprocess
 H_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -187,7 +187,7 @@ def library(repo):
 def check(report=False):
     rulings = {}
     for repo in common.present():
-        try: rulings.update(json.load(open(f'{K}AC6502-{repo}/Tools/data/logos.json')).get('differences', {}))
+        try: rulings.update(json.load(open(f'{K}AC6502-{repo}/Data/logos.json')).get('differences', {}))
         except FileNotFoundError: pass
     jobs = []
     for repo in SCOPE:
@@ -235,7 +235,7 @@ def rewrite():
             fp = os.path.basename(path)[:-10]
             m = NAME_RE.match(fp)
             if not m or fp_name(m.group(1), float(m.group(2))) != fp:
-                raise SystemExit(f'{repo}: "{fp}" is not named "6502 <Board> Logo <H>mm": run Tools/library/rename.py --logos')
+                raise SystemExit(f'{repo}: "{fp}" is not named "6502 <Board> Logo <H>mm": run library/rename.py --logos')
             write(repo, m.group(1), float(m.group(2)), png=True)
             keep = f'6502 {m.group(1)}.png'
             for other in glob.glob(f'{root}/CAD/Logos/{m.group(1)}/*.png'):

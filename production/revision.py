@@ -14,13 +14,13 @@
 
 KiCad stamps the time into the zip's files and the PDF, OpenCASCADE orders a STEP model as it pleases, and an image
 saved by another Pillow compresses differently, so the file that's there is kept when the new one is the same in all
-else (forge/same.py).
+else (core/same.py).
 """
 import glob, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
-for p in (TOOLS, os.path.join(TOOLS, 'bom'), os.path.join(TOOLS, 'forge'), os.path.join(TOOLS, 'board-images')):
+for p in (TOOLS, os.path.join(TOOLS, 'bom'), os.path.join(TOOLS, 'core'), os.path.join(TOOLS, 'board-images')):
     if p not in sys.path:
         sys.path.insert(0, p)
 from common import KC, KPY, MODELS  # noqa: E402

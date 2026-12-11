@@ -1,5 +1,5 @@
 """The cart shell: the two printed halves that close round a cart, and the cartridge label's template, from
-CAD/Parts/<Shell>/<Shell>.json, the card edge standard (Tools/cardedge/standard.json) and the carts' measured data.
+CAD/Parts/<Shell>/<Shell>.json, the card edge standard (cardedge/standard.json) and the carts' measured data.
 
   geometry(repo, spec)      the shell's numbers, in the card's frame, and its faults: a cart whose outline or holes
                             the shell doesn't take, a part or a lead where a post is, a sleeve that doesn't clear the
@@ -247,7 +247,7 @@ def print_stl(part, half, name):
         n = (B - A).cross(C - A)
         n = n.normalized() if n.length > 0 else n
         body += struct.pack('<12fH', n.X, n.Y, n.Z, A.X, A.Y, A.Z, B.X, B.Y, B.Z, C.X, C.Y, C.Z, 0)
-    return f'{name} {half}.stl: made by Tools/forge'.encode().ljust(80, b' ') + struct.pack('<I', len(tris)) + bytes(body)
+    return f'{name} {half}.stl: made by forge'.encode().ljust(80, b' ') + struct.pack('<I', len(tris)) + bytes(body)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -538,7 +538,7 @@ def drawing(repo, g, parts):
     t(12, SH - 6, f'AC6502-{repo} · CAD/Drawings/{name} Drawing.svg', 3, fill=GRAY)
     t(SW - 12, SH - 6, '© 2026 A.C. Wright Design', 3, 'end', GRAY)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW:g} {SH:g}" width="{SW:g}mm" height="{SH:g}mm" '
-            f'font-family="Helvetica, Arial, sans-serif"><!-- Made by Tools/forge from CAD/Parts/{name}/{name}.json. Edit that, not this file. -->'
+            f'font-family="Helvetica, Arial, sans-serif"><!-- Made by forge from CAD/Parts/{name}/{name}.json. Edit that, not this file. -->'
             '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
             f'<path d="M0,1 L9,5 L0,9z" fill="{DIM}"/></marker></defs><rect width="{SW:g}" height="{SH:g}" fill="#fff"/>'
             + '\n'.join(o) + '</svg>\n')
@@ -549,7 +549,7 @@ def drawing(repo, g, parts):
 
 def _label_head(w, h, name):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}mm" height="{h:g}mm" font-family="Helvetica, Arial, sans-serif">'
-            f'<!-- Made by Tools/forge from CAD/Parts/{name}/{name}.json. Edit that, not this file. -->'
+            f'<!-- Made by forge from CAD/Parts/{name}/{name}.json. Edit that, not this file. -->'
             f'<rect width="{w:g}" height="{h:g}" fill="#fff"/>')
 
 

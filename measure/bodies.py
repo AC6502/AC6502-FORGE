@@ -1,4 +1,4 @@
-"""The parts' 3D bodies, from a board's STEP model (build123d: Tools/work/venv).
+"""The parts' 3D bodies, from a board's STEP model (build123d: work/venv).
 
   bodies(step) -> [[label, box, height, profile, round]], one a part in the STEP, in the PCB's frame (x right, y down), mm
     box      the part's box, seen from above

@@ -1,8 +1,8 @@
 """The label each revision carries: Tested, Proven design or Untested, with a one-line reason.
 
-The data is `labels` in Tools/data/orders.json. A revision whose `tested` entry starts with "Yes" is Tested unless `labels` says
+The data is `labels` in Data/orders.json. A revision whose `tested` entry starts with "Yes" is Tested unless `labels` says
 otherwise; every other revision must be in `labels`. register.py (REVISIONS.md and the README's "Which revision to
-make") and Tools/bom/gen_bom.py (BOM.md) read it through this module, so the three can't disagree. A reason is public
+make") and bom/gen_bom.py (BOM.md) read it through this module, so the three can't disagree. A reason is public
 text, so it may not cite the owner's plans (common.PLAN_REF)."""
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))));import common;from common import K,SCOPE,PLAN_REF,files,load,save
@@ -22,10 +22,10 @@ def label(repo,board,rev):
         if e[0] not in NAMES: raise ValueError(f'{k}: {e[0]!r} is not one of {NAMES}')
         if PLAN_REF.search(e[1]): raise ValueError(f'{k}: the reason {e[1]!r} cites the owner\'s plans, which builders can\'t read: say what changed instead')
         if t.startswith('Yes') and e[0]!='Tested':
-            raise ValueError(f'{k}: "tested" says {t!r}, but "labels" says {e[0]}. A test that passed makes it Tested: remove its entry from "labels" in Tools/data/orders.json, or say there why not')
+            raise ValueError(f'{k}: "tested" says {t!r}, but "labels" says {e[0]}. A test that passed makes it Tested: remove its entry from "labels" in Data/orders.json, or say there why not')
         return e[0],e[1]
     if t.startswith('Yes'): return 'Tested',TESTED
-    raise KeyError(f'{k} has no label: add it to "labels" in Tools/data/orders.json')
+    raise KeyError(f'{k} has no label: add it to "labels" in Data/orders.json')
 def cell(repo,board,rev):
     """The label in bold, and its reason unless that only repeats the label."""
     n,why=label(repo,board,rev)

@@ -4,7 +4,7 @@ top drawn over it as frosted acrylic, so the owner and a builder can see how the
 top covers but shouldn't is marked: red for one taller than the standoffs, orange for one a builder reaches.
 
   from_data(ctx)         forge make: the mock-up, from the top's data file (its "covers" are the parts marked) and
-                         the board's PCB, which KiCad renders (forge/kicad.py keeps each render, once per PCB content)
+                         the board's PCB, which KiCad renders (core/kicad.py keeps each render, once per PCB content)
   problems(t, acrylic)   the parts a top covers that it shouldn't, by the rules: forge derive writes them to "covers"
 """
 import os, sys, tempfile
@@ -52,7 +52,7 @@ def strip_models(src, dst):
 def render(pcb, w_mm, h_mm):
     """(the render, k px/mm, (left, top) px of the board's back-left corner), the board as drawn in its PCB file.
     kicad-cli renders orthographic and frames the board's outline, so the bare board's box in the second render is
-    the board's box in the first. KiCad's renders are kept by forge/kicad.py, once per PCB content."""
+    the board's box in the first. KiCad's renders are kept by core/kicad.py, once per PCB content."""
     import kicad
     W, H = int(w_mm * PX_PER_MM) + 300, int(h_mm * PX_PER_MM) + 300
     s = min(1.0, 6000 / max(W, H))

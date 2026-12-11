@@ -1,0 +1,9 @@
+# Generated files, caches, the Python environment and the bench's images
+work/
+__pycache__/
+
+# The Digi-Key and Mouser API keys (bom/digikey.py, bom/mouser.py)
+.env
+
+.DS_Store
+.vscode/

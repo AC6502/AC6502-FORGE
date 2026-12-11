@@ -47,7 +47,7 @@ def revisions():
 
 
 def status(repo, board, rev):
-    o = json.load(open(f'{K}AC6502-{repo}/Tools/data/orders.json'))
+    o = json.load(open(f'{K}AC6502-{repo}/Data/orders.json'))
     k = f'{repo}|{board}|{rev}'
     # made_unchecked: made, but JLCPCB's copy of the order couldn't be compared; never regenerated either
     return 'made' if k in o['made'] or k in o.get('made_unchecked', {}) else 'ordered' if k in o['ordered'] else 'drawn'
@@ -210,7 +210,7 @@ def check():
     for repo, board, rev, d in revisions():
         p = os.path.join(d, NAME)
         if not os.path.exists(p): bad.append(f'{repo} {board} {rev}: no {NAME} (run production.py --sync)')
-        elif open(p, 'rb').read() != STD: bad.append(f'{repo} {board} {rev}: {NAME} differs from Tools/production/options.json')
+        elif open(p, 'rb').read() != STD: bad.append(f'{repo} {board} {rev}: {NAME} differs from production/options.json')
         if status(repo, board, rev) != 'drawn': continue
         for sf in schematics(d):
             for s, e, ref, name, P in symbols(open(sf, encoding='utf-8').read()):
@@ -225,7 +225,7 @@ def check():
             elif ref not in exp: bad.append(f'{repo} {board} {rev}: {ref} in positions.csv but not placed by the PCB')
             elif abs((got[ref][0] - exp[ref][0] + 180) % 360 - 180) > 0.01 or got[ref][1] != exp[ref][1]:
                 bad.append(f'{repo} {board} {rev}: {ref} at {got[ref][0]:g}° {got[ref][1]}, '
-                           f'the plugin gives {exp[ref][0]:g}° {exp[ref][1]} (regenerate with Tools/forge/forge make)')
+                           f'the plugin gives {exp[ref][0]:g}° {exp[ref][1]} (regenerate with forge make)')
         n += 1
     for b in bad: print(b)
     print(f'production check: {n} placement files, {len(bad)} faults')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A printed part's STL, from its data file. The one thing this tool does.
 
-  printed.py PART.json OUT.stl        run it with Tools/work/venv, which has build123d
+  printed.py PART.json OUT.stl        run it with work/venv, which has build123d
 
 The data file lists the part's shape as steps, in order. Each step adds a piece, cuts one away, or keeps only what's
 inside one (do: add, cut or keep). A piece is a plan (a flat shape seen from above) between two heights:
@@ -111,7 +111,7 @@ def stl(data):
         n = (B - A).cross(C - A)
         n = n.normalized() if n.length > 0 else n
         body += struct.pack('<12fH', n.X, n.Y, n.Z, A.X, A.Y, A.Z, B.X, B.Y, B.Z, C.X, C.Y, C.Z, 0)
-    return f"{data['name']}: made by Tools/forge".encode()[:80].ljust(80, b' ') + struct.pack('<I', len(tris)) + bytes(body)
+    return f"{data['name']}: made by forge".encode()[:80].ljust(80, b' ') + struct.pack('<I', len(tris)) + bytes(body)
 
 
 def make(ctx):

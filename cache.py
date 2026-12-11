@@ -4,19 +4,13 @@ A result is reused only while every input file, the checking script's own source
 byte-for-byte the same, so a cached answer is the answer a fresh run would give. Delete cache.json, or pass
 --no-cache to audit.py, to recompute everything.
 
-Each repository keeps its own Tools/work/cache.json, and a lookup reads all five: a key is the inputs' bytes and the
-script's (the same in every repository, sync.py sees to that), so a result one repository's run saved is good in any
-other's. Without that, a --all run from a repository that hadn't run --all lately recomputed the other four's results,
-the revision audit's DRC on every board among them (minutes, not seconds). A run saves only what it computed itself,
-into its own repository's file."""
+Every repository's results are in one file, work/cache.json: a key is the inputs' bytes and the script's, so a result
+made for one repository is good for another. A run saves only what it computed itself."""
 import os,json,hashlib,subprocess,sys
 H=os.path.dirname(os.path.abspath(__file__));FILE=os.path.join(H,'work','cache.json')
-_K=os.path.dirname(os.path.dirname(H))   # the folder that holds the five repositories
-SIBLINGS=[f'{_K}/AC6502-{r}/Tools/work/cache.json' for r in ('ACE','COB','DEV','KIM','VCS')
-          if os.path.realpath(f'{_K}/AC6502-{r}/Tools/work/cache.json')!=os.path.realpath(FILE)]
-sys.path.insert(0,os.path.join(H,'forge'));import kicad;from kicad import KC
+sys.path.insert(0,os.path.join(H,'core'));import kicad;from kicad import KC
 def kicad_version():
-    """KiCad's version, read from its Info.plist (forge/kicad.py): the same string kicad-cli version prints, without
+    """KiCad's version, read from its Info.plist (core/kicad.py): the same string kicad-cli version prints, without
     starting it."""
     return kicad.version()
 def digest(*paths,extra=''):
@@ -31,10 +25,8 @@ class Cache:
         self.off='--no-cache' in sys.argv;self.name=name
         self.salt=hashlib.sha1(open(script,'rb').read()).hexdigest()+kicad_version()
         self.d={};self.new={};self.hits=self.misses=0
-        # the other repositories' results first, so this repository's own win where both have a key
-        for f in sorted(SIBLINGS)+[FILE]:
-            try: self.d.update(json.load(open(f)).get(name,{}))
-            except (OSError,ValueError): pass
+        try: self.d.update(json.load(open(FILE)).get(name,{}))
+        except (OSError,ValueError): pass
     def get(self,key,fn):
         """fn() computes the value when the key is new; values must be JSON."""
         k=hashlib.sha1((self.salt+key).encode()).hexdigest()

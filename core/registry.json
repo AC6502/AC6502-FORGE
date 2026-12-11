@@ -1,5 +1,5 @@
 {
- "_about": "What forge makes, as data: one entry a kind of target. each: the file a target exists for, its {placeholders} naming the target (none: one target a repository). when: a path the repository must have for the kind to apply. inputs: the data a target is made from; outputs: what it writes; code: the tooling that makes it. A path is this repository's; ALL:path is that path in every repository checked out beside it, REPO:path one repository's. The data files in Tools/data/ are merged across repositories but split back by key, each repository's file holding its own boards, so a kind that reads only its own repository's entries names only its own file. A path ending in / is everything under it; *, ? and [] match as in a shell, * across folders too; exists:path counts only a file added or deleted, for a kind that reads which files there are, not what's in them. A board another repository's part is made from (the KIM's four-board build, the shared Keyboard Jig) is named here until each CAD part names its own inputs. needs: kinds whose outputs this kind reads, which are made first and make it stale in turn. build: the command, run from the repository's root, {repo} and the placeholders filled in; or make: a Python function (Tools/path.py:name) forge runs itself, which returns the files and is given the target's data file (data, or the each file when it is JSON; data_kind, a kind its data file must name). derive: a function that proposes the data file anew, by the rules, for review. boards: the files of a board's measured data (CAD/Boards/<Board>/Rev X/) a kind reads, for the boards and revisions its data file names; its alternatives and off_plate boards aren't counted. One kind is one output. A part's data file may name more inputs in its own \"inputs\" list, and the files its shape was derived from in \"derived\": \"from\". Edit this file, not cli.py, to change what forge knows. check: how forge check proves a target, run when its inputs or code changed: a command (from the repository's root, or cwd; a path starting Tools/ or Tests/ is the repository's own) that exits 0 on a pass, or a function (Tools/path.py:name) that returns its faults. A kind with a check and no build or make is only checked; a make kind is checked by making it in memory and comparing (forge check).",
+ "_about": "What forge makes, as data: one entry a kind of target. each: the file a target exists for, its {placeholders} naming the target (none: one target a repository). when: a path the repository must have for the kind to apply. inputs: the data a target is made from; outputs: what it writes; code: the tooling that makes it. A path is this repository's; ALL:path is that path in every repository checked out beside it, REPO:path one repository's, FORGE:path one in AC6502-FORGE, where the tooling and the family's standards are. The data files in Data/ are merged across repositories but split back by key, each repository's file holding its own boards, so a kind that reads only its own repository's entries names only its own file. A path ending in / is everything under it; *, ? and [] match as in a shell, * across folders too; exists:path counts only a file added or deleted, for a kind that reads which files there are, not what's in them. A board another repository's part is made from (the KIM's four-board build, the shared Keyboard Jig) is named here until each CAD part names its own inputs. needs: kinds whose outputs this kind reads, which are made first and make it stale in turn. build: the command, run from the repository's root, {repo} and the placeholders filled in; or make: a Python function (path.py:name, in AC6502-FORGE) forge runs itself, which returns the files and is given the target's data file (data, or the each file when it is JSON; data_kind, a kind its data file must name). derive: a function that proposes the data file anew, by the rules, for review. boards: the files of a board's measured data (CAD/Boards/<Board>/Rev X/) a kind reads, for the boards and revisions its data file names; its alternatives and off_plate boards aren't counted. One kind is one output. A part's data file may name more inputs in its own \"inputs\" list, and the files its shape was derived from in \"derived\": \"from\". Edit this file, not cli.py, to change what forge knows. check: how forge check proves a target, run when its inputs or code changed: a command (from the repository's root; a path starting FORGE: is AC6502-FORGE's, one starting Tests/ the repository's own) that exits 0 on a pass, or a function (path.py:name) that returns its faults. A kind with a check and no build or make is only checked; a make kind is checked by making it in memory and comparing (forge check).",
  "kinds": {
   "production": {
    "about": "A board revision's production files: for one drawn and not yet ordered, the zip and its CSVs from the Fabrication Toolkit run headlessly; for one made or ordered, only bom.csv (production/revision.py:production).",
@@ -8,21 +8,21 @@
     "Hardware/{board}/Rev {rev}/{board}.kicad_pcb",
     "Hardware/{board}/Rev {rev}/{board}.kicad_pro",
     "Hardware/{board}/Rev {rev}/fabrication-toolkit-options.json",
-    "Tools/data/orders.json",
-    "Tools/production/options.json",
-    "Tools/production/plugin.json",
-    "Tools/production/rotations.json"
+    "Data/orders.json",
+    "FORGE:production/options.json",
+    "FORGE:production/plugin.json",
+    "FORGE:production/rotations.json"
    ],
    "outputs": [
     "Production/{board}/Rev {rev}/*"
    ],
    "code": [
-    "Tools/production/revision.py",
-    "Tools/production/toolkit.py",
-    "Tools/bom/apply.py",
-    "Tools/bom/draft.py",
-    "Tools/forge/same.py",
-    "Tools/common.py"
+    "FORGE:production/revision.py",
+    "FORGE:production/toolkit.py",
+    "FORGE:bom/apply.py",
+    "FORGE:bom/draft.py",
+    "FORGE:core/same.py",
+    "FORGE:common.py"
    ],
    "make": "production/revision.py:production"
   },
@@ -37,9 +37,9 @@
     "Schematics/{board}/Rev {rev}/{board}.pdf"
    ],
    "code": [
-    "Tools/production/revision.py",
-    "Tools/forge/same.py",
-    "Tools/common.py"
+    "FORGE:production/revision.py",
+    "FORGE:core/same.py",
+    "FORGE:common.py"
    ],
    "make": "production/revision.py:schematic_pdf"
   },
@@ -48,15 +48,15 @@
    "each": "Models/{model}.json",
    "data_kind": "module model",
    "inputs": [
-    "Tools/logos/BebasNeue-Regular.woff2"
+    "FORGE:logos/BebasNeue-Regular.woff2"
    ],
    "outputs": [
     "Models/{model}.step"
    ],
    "code": [
-    "Tools/cad/modules.py",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py"
+    "FORGE:cad/modules.py",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py"
    ],
    "make": "cad/modules.py:make"
   },
@@ -66,8 +66,8 @@
    "data": "CAD/Parts/Keycaps/Keycaps.json",
    "inputs": [
     "Firmware/*/main.cpp",
-    "Tools/cad/keycaps.json",
-    "Tools/logos/BebasNeue-Regular.woff2"
+    "FORGE:cad/keycaps.json",
+    "FORGE:logos/BebasNeue-Regular.woff2"
    ],
    "boards": [
     "Outline.json",
@@ -77,11 +77,11 @@
     "Models/Keycap *.stpZ"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/keycaps.py",
-    "Tools/cad/keycaps3d.py",
-    "Tools/forge/kicad.py",
-    "Tools/forge/same.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/keycaps.py",
+    "FORGE:cad/keycaps3d.py",
+    "FORGE:core/kicad.py",
+    "FORGE:core/same.py"
    ],
    "make": "cad/keycaps3d.py:make"
   },
@@ -93,9 +93,9 @@
     "Models/{model}.step"
    ],
    "code": [
-    "Tools/cad/adapters.py",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py"
+    "FORGE:cad/adapters.py",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py"
    ],
    "make": "cad/adapters.py:make"
   },
@@ -107,9 +107,9 @@
     "Models/{model}.step"
    ],
    "code": [
-    "Tools/cad/shunts.py",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py"
+    "FORGE:cad/shunts.py",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py"
    ],
    "make": "cad/shunts.py:make"
   },
@@ -118,16 +118,16 @@
    "each": "Models/{model}.json",
    "data_kind": "card model",
    "inputs": [
-    "Tools/logos/BebasNeue-Regular.woff2"
+    "FORGE:logos/BebasNeue-Regular.woff2"
    ],
    "outputs": [
     "Models/{model}.step"
    ],
    "code": [
-    "Tools/cad/cards.py",
-    "Tools/cad/modules.py",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py"
+    "FORGE:cad/cards.py",
+    "FORGE:cad/modules.py",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py"
    ],
    "make": "cad/cards.py:make"
   },
@@ -136,16 +136,16 @@
    "each": "Models/{model}.json",
    "data_kind": "breadboard model",
    "inputs": [
-    "Tools/logos/BebasNeue-Regular.woff2"
+    "FORGE:logos/BebasNeue-Regular.woff2"
    ],
    "outputs": [
     "Models/{model}.stpZ"
    ],
    "code": [
-    "Tools/cad/breadboards.py",
-    "Tools/cad/modules.py",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py"
+    "FORGE:cad/breadboards.py",
+    "FORGE:cad/modules.py",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py"
    ],
    "make": "cad/breadboards.py:make"
   },
@@ -157,9 +157,9 @@
     "Models/{model}.step"
    ],
    "code": [
-    "Tools/cad/plugs.py",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py"
+    "FORGE:cad/plugs.py",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py"
    ],
    "make": "cad/plugs.py:make"
   },
@@ -175,9 +175,9 @@
     "CAD/Models/{board}/Rev {rev}/{board}.step"
    ],
    "code": [
-    "Tools/production/revision.py",
-    "Tools/forge/same.py",
-    "Tools/common.py"
+    "FORGE:production/revision.py",
+    "FORGE:core/same.py",
+    "FORGE:common.py"
    ],
    "make": "production/revision.py:step",
    "needs": [
@@ -197,9 +197,9 @@
     "CAD/Images/{board}/Rev {rev}/*.png"
    ],
    "code": [
-    "Tools/production/revision.py",
-    "Tools/board-images/render.py",
-    "Tools/common.py"
+    "FORGE:production/revision.py",
+    "FORGE:board-images/render.py",
+    "FORGE:common.py"
    ],
    "make": "production/revision.py:images",
    "needs": [
@@ -208,7 +208,7 @@
    ]
   },
   "audit": {
-   "about": "The revision audit every revision is held to; Tools/work/audit.json, which bom, register and readme-offboard read (untracked).",
+   "about": "The revision audit every revision is held to; work/audit.json, which bom, register and readme-offboard read (untracked).",
    "inputs": [
     "Hardware/*.kicad_pcb",
     "Hardware/*.kicad_sch",
@@ -218,15 +218,15 @@
     "Schematics/",
     "CAD/Models/",
     "CAD/Images/",
-    "Tools/data/orders.json"
+    "Data/orders.json"
    ],
    "outputs": [
-    "Tools/work/audit.json"
+    "FORGE:work/audit/"
    ],
    "code": [
-    "Tools/revision-audit/audit.py",
-    "Tools/cache.py",
-    "Tools/common.py"
+    "FORGE:revision-audit/audit.py",
+    "FORGE:cache.py",
+    "FORGE:common.py"
    ],
    "needs": [
     "production",
@@ -236,31 +236,31 @@
    ],
    "build": [
     "python3",
-    "Tools/revision-audit/audit.py"
+    "FORGE:revision-audit/audit.py"
    ],
-   "check": "forge/checks.py:audit"
+   "check": "core/checks.py:audit"
   },
   "bom": {
    "about": "BOM.md and the Digi-Key and Mouser carts, from the PCBs, the catalog and each revision's parts-list data (bom/gen_bom.py:bom).",
    "inputs": [
     "Hardware/*.kicad_pcb",
-    "Tools/data/assignment.json",
-    "Tools/data/orders.json",
-    "Tools/data/jumpers.json",
-    "Tools/bom/catalog.json",
-    "Tools/data/bom.json"
+    "Data/assignment.json",
+    "Data/orders.json",
+    "Data/jumpers.json",
+    "FORGE:bom/catalog.json",
+    "Data/bom.json"
    ],
    "outputs": [
     "BOM.md",
     "BOM/*"
    ],
    "code": [
-    "Tools/bom/gen_bom.py",
-    "Tools/bom/apply.py",
-    "Tools/revision-audit/labels.py",
-    "Tools/common.py",
-    "Tools/bom/rules.json",
-    "Tools/bom/draft.py"
+    "FORGE:bom/gen_bom.py",
+    "FORGE:bom/apply.py",
+    "FORGE:revision-audit/labels.py",
+    "FORGE:common.py",
+    "FORGE:bom/rules.json",
+    "FORGE:bom/draft.py"
    ],
    "needs": [
     "audit"
@@ -272,7 +272,7 @@
    "each": "CAD/Parts/{plate}/{plate}.json",
    "data_kind": "plate",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json"
@@ -281,11 +281,11 @@
     "CAD/Parts/{plate}/{plate}.svg"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py"
    ],
    "make": "cad/parts.py:plate_cut"
   },
@@ -294,7 +294,7 @@
    "each": "CAD/Parts/{plate}/{plate}.json",
    "data_kind": "plate",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json"
@@ -303,12 +303,12 @@
     "CAD/Parts/{plate}/{plate}.stl"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/solid.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/solid.py"
    ],
    "make": "cad/parts.py:plate_stl"
   },
@@ -317,7 +317,7 @@
    "each": "CAD/Parts/{plate}/{plate}.json",
    "data_kind": "plate",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json"
@@ -327,13 +327,13 @@
     "CAD/Drawings/{plate} Mounting Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/drawing.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/drawing.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py"
    ],
    "make": "cad/parts.py:plate_mounting"
   },
@@ -342,7 +342,7 @@
    "each": "CAD/Parts/{plate}/{plate}.json",
    "data_kind": "plate",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json"
@@ -352,12 +352,12 @@
     "CAD/Drawings/{plate} Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py"
    ],
    "make": "cad/parts.py:plate_drawing"
   },
@@ -368,7 +368,7 @@
     "CAD/Tops/{board}/Rev {rev}/{board} Top.svg"
    ],
    "code": [
-    "Tools/cad/topdata.py"
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/topdata.py:cut",
    "derive": "cad/topdata.py:derive"
@@ -380,9 +380,9 @@
     "CAD/Tops/{board}/Rev {rev}/{board} Top.stl"
    ],
    "code": [
-    "Tools/cad/flat.py",
-    "Tools/cad/solid.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/flat.py",
+    "FORGE:cad/solid.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/topdata.py:stl"
   },
@@ -393,7 +393,7 @@
     "CAD/Enclosures/{board}/Rev {rev}/Top.svg"
    ],
    "code": [
-    "Tools/cad/topdata.py"
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/topdata.py:cut",
    "derive": "cad/topdata.py:derive"
@@ -405,9 +405,9 @@
     "CAD/Enclosures/{board}/Rev {rev}/Top.stl"
    ],
    "code": [
-    "Tools/cad/flat.py",
-    "Tools/cad/solid.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/flat.py",
+    "FORGE:cad/solid.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/topdata.py:stl"
   },
@@ -418,7 +418,7 @@
     "CAD/Enclosures/{enclosure}/Top.svg"
    ],
    "code": [
-    "Tools/cad/topdata.py"
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/topdata.py:cut",
    "derive": "cad/topdata.py:derive_group"
@@ -430,9 +430,9 @@
     "CAD/Enclosures/{enclosure}/Top.stl"
    ],
    "code": [
-    "Tools/cad/flat.py",
-    "Tools/cad/solid.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/flat.py",
+    "FORGE:cad/solid.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/topdata.py:stl"
   },
@@ -447,11 +447,11 @@
     "CAD/Tops/{board}/Rev {rev}/{board} Top Mockup.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/mockup.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/mockup.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/mockup.py:from_data",
    "needs": [
@@ -469,11 +469,11 @@
     "CAD/Enclosures/{board}/Rev {rev}/Top Mockup.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/mockup.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/mockup.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/mockup.py:from_data",
    "needs": [
@@ -492,13 +492,13 @@
     "CAD/Enclosures/{enclosure}/Top Mockup.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/groups.py",
-    "Tools/cad/mockup.py",
-    "Tools/cad/topdata.py",
-    "Tools/cad/tops.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/groups.py",
+    "FORGE:cad/mockup.py",
+    "FORGE:cad/topdata.py",
+    "FORGE:cad/tops.py"
    ],
    "make": "cad/mockup.py:from_data",
    "boards_of": "CAD/Enclosures/{enclosure}/Base.json",
@@ -514,12 +514,12 @@
     "CAD/Drawings/{board}/Rev {rev}/{board} Top Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/dimensioned.py:top_drawing"
   },
@@ -531,12 +531,12 @@
     "CAD/Drawings/{board}/Rev {rev}/{board} Enclosure Top Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/dimensioned.py:top_drawing"
   },
@@ -548,12 +548,12 @@
     "CAD/Drawings/{enclosure}/{enclosure} Enclosure Top Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/topdata.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/topdata.py"
    ],
    "make": "cad/dimensioned.py:top_drawing"
   },
@@ -566,8 +566,8 @@
     "CAD/Drawings/{part} Drawing.png"
    ],
    "code": [
-    "Tools/printed/drawing.py",
-    "Tools/printed/printed.py"
+    "FORGE:printed/drawing.py",
+    "FORGE:printed/printed.py"
    ],
    "make": "printed/drawing.py:make"
   },
@@ -579,7 +579,7 @@
     "CAD/Parts/{folder}/{part}.stl"
    ],
    "code": [
-    "Tools/printed/printed.py"
+    "FORGE:printed/printed.py"
    ],
    "make": "printed/printed.py:make"
   },
@@ -592,8 +592,8 @@
     "CAD/Drawings/{board}/{board} {part} Drawing.png"
    ],
    "code": [
-    "Tools/printed/drawing.py",
-    "Tools/printed/printed.py"
+    "FORGE:printed/drawing.py",
+    "FORGE:printed/printed.py"
    ],
    "make": "printed/drawing.py:make"
   },
@@ -605,7 +605,7 @@
     "CAD/Enclosures/{board}/Rev */{part}.stl"
    ],
    "code": [
-    "Tools/printed/printed.py"
+    "FORGE:printed/printed.py"
    ],
    "make": "printed/printed.py:make"
   },
@@ -621,10 +621,10 @@
     "CAD/Parts/{jig}/{jig}.svg"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/jigs.py",
-    "Tools/cad/parts.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/jigs.py",
+    "FORGE:cad/parts.py"
    ],
    "make": "cad/parts.py:jig_cut"
   },
@@ -640,11 +640,11 @@
     "CAD/Parts/{jig}/{jig}.stl"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/jigs.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/solid.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/jigs.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/solid.py"
    ],
    "make": "cad/parts.py:jig_stl"
   },
@@ -661,13 +661,13 @@
     "CAD/Drawings/{jig} Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/jigs.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/jigs.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py"
    ],
    "make": "cad/parts.py:jig_drawing"
   },
@@ -676,7 +676,7 @@
    "each": "CAD/Enclosures/{board}/Base.json",
    "data_kind": "enclosure base",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json",
@@ -687,13 +687,13 @@
     "CAD/Drawings/{board}/Rev */{board} Enclosure Base Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/bases.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/bases.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py"
    ],
    "make": "cad/parts.py:base_drawing"
   },
@@ -709,9 +709,9 @@
     "CAD/Enclosures/{board}/Rev */Base.stl"
    ],
    "code": [
-    "Tools/cad/bases.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/parts.py"
+    "FORGE:cad/bases.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/parts.py"
    ],
    "make": "cad/parts.py:base_stl"
   },
@@ -720,7 +720,7 @@
    "each": "CAD/Enclosures/{enclosure}/Base.json",
    "data_kind": "group enclosure base",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json",
@@ -731,15 +731,15 @@
     "CAD/Drawings/{enclosure}/{enclosure} Enclosure Base Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/bases.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/groups.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/tops.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/bases.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/groups.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/tops.py"
    ],
    "make": "cad/parts.py:group_base_drawing"
   },
@@ -748,7 +748,7 @@
    "each": "CAD/Enclosures/{enclosure}/Base.json",
    "data_kind": "group enclosure base",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json",
@@ -758,12 +758,12 @@
     "CAD/Enclosures/{enclosure}/Base.stl"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/bases.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/groups.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/tops.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/bases.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/groups.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/tops.py"
    ],
    "make": "cad/parts.py:group_base_stl"
   },
@@ -772,7 +772,7 @@
    "each": "CAD/Parts/{part}/{part}.json",
    "data_kind": "cart shell",
    "inputs": [
-    "Tools/cardedge/standard.json"
+    "FORGE:cardedge/standard.json"
    ],
    "boards": [
     "Outline.json",
@@ -783,13 +783,13 @@
     "CAD/Drawings/{part} Drawing.png"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/dimensioned.py",
-    "Tools/cad/flat.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/shells.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/dimensioned.py",
+    "FORGE:cad/flat.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/shells.py"
    ],
    "make": "cad/parts.py:shell_drawing"
   },
@@ -798,7 +798,7 @@
    "each": "CAD/Parts/{part}/{part}.json",
    "data_kind": "cart shell",
    "inputs": [
-    "Tools/cardedge/standard.json",
+    "FORGE:cardedge/standard.json",
     "CAD/Parts/{part}/Symbols/Symbols.json"
    ],
    "boards": [
@@ -810,9 +810,9 @@
     "CAD/Parts/{part}/Cart Label Template.pdf"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/shells.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/shells.py"
    ],
    "make": "cad/parts.py:shell_label"
   },
@@ -821,7 +821,7 @@
    "each": "CAD/Parts/{part}/{part}.json",
    "data_kind": "cart shell",
    "inputs": [
-    "Tools/cardedge/standard.json"
+    "FORGE:cardedge/standard.json"
    ],
    "boards": [
     "Outline.json",
@@ -832,9 +832,9 @@
     "CAD/Parts/{part}/{part} Front.stl"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/shells.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/shells.py"
    ],
    "make": "cad/parts.py:shell_stl"
   },
@@ -842,16 +842,16 @@
    "about": "The cartridge label's symbols, an SVG each, from Symbols.json: what hardware a program on a cartridge expects (cad/parts.py:symbols).",
    "each": "CAD/Parts/{part}/Symbols/Symbols.json",
    "inputs": [
-    "Tools/logos/BebasNeue-Regular.woff2"
+    "FORGE:logos/BebasNeue-Regular.woff2"
    ],
    "outputs": [
     "CAD/Parts/{part}/Symbols/*.svg"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/keycaps.py",
-    "Tools/cad/parts.py",
-    "Tools/cad/symbols.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/keycaps.py",
+    "FORGE:cad/parts.py",
+    "FORGE:cad/symbols.py"
    ],
    "make": "cad/parts.py:symbols"
   },
@@ -861,17 +861,17 @@
    "data": "CAD/Parts/Keycaps/Keycaps.json",
    "inputs": [
     "Firmware/*/main.cpp",
-    "Tools/cad/keycaps.json",
-    "Tools/logos/BebasNeue-Regular.woff2"
+    "FORGE:cad/keycaps.json",
+    "FORGE:logos/BebasNeue-Regular.woff2"
    ],
    "outputs": [
     "CAD/Parts/Keycaps/* Keycaps.svg",
     "CAD/Parts/Keycaps/* Keycaps.pdf"
    ],
    "code": [
-    "Tools/cad/boards.py",
-    "Tools/cad/keycaps.py",
-    "Tools/cad/parts.py"
+    "FORGE:cad/boards.py",
+    "FORGE:cad/keycaps.py",
+    "FORGE:cad/parts.py"
    ],
    "make": "cad/parts.py:keycaps",
    "boards": [
@@ -880,46 +880,46 @@
    ]
   },
   "guides": {
-   "about": "A computer's printed build guide for one revision line, from its module in Tools/data/build-notes/ (build-notes/guides.py:guide).",
+   "about": "A computer's printed build guide for one revision line, from its module in Data/build-notes/ (build-notes/guides.py:guide).",
    "inputs": [
-    "Tools/data/build-notes/",
+    "Data/build-notes/",
     "Hardware/*.kicad_pcb",
     "CAD/Images/",
     "BOM.md",
-    "Tools/data/jumpers.json"
+    "Data/jumpers.json"
    ],
    "outputs": [
     "Docs/Build Guide/*/* Build Guide.pdf"
    ],
    "code": [
-    "Tools/build-notes/",
-    "Tools/forge/same.py",
-    "Tools/forge/kicad.py",
-    "Tools/common.py"
+    "FORGE:build-notes/",
+    "FORGE:core/same.py",
+    "FORGE:core/kicad.py",
+    "FORGE:common.py"
    ],
    "needs": [
     "bom",
     "board-images"
    ],
-   "each": "Tools/data/build-notes/rev{line}.py",
+   "each": "Data/build-notes/rev{line}.py",
    "make": "build-notes/guides.py:guide"
   },
   "readme-jumpers": {
    "about": "Hardware/README.md's Jumpers section (jumpers/gen.py).",
    "inputs": [
-    "Tools/data/jumpers.json",
+    "Data/jumpers.json",
     "Hardware/*.kicad_sch"
    ],
    "outputs": [
     "Hardware/README.md"
    ],
    "code": [
-    "Tools/jumpers/",
-    "Tools/common.py"
+    "FORGE:jumpers/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/jumpers/gen.py",
+    "FORGE:jumpers/gen.py",
     "--check"
    ],
    "make": "jumpers/gen.py:readme"
@@ -927,18 +927,18 @@
   "readme-offboard": {
    "about": "Hardware/README.md's Off-board headers section (offboard/gen.py).",
    "inputs": [
-    "Tools/offboard/offboard.json",
-    "Tools/data/offboard.json",
-    "Tools/data/jumpers.json",
+    "FORGE:offboard/offboard.json",
+    "Data/offboard.json",
+    "Data/jumpers.json",
     "Hardware/*.kicad_pcb"
    ],
    "outputs": [
     "Hardware/README.md"
    ],
    "code": [
-    "Tools/offboard/*.py",
-    "Tools/bom/apply.py",
-    "Tools/common.py"
+    "FORGE:offboard/*.py",
+    "FORGE:bom/apply.py",
+    "FORGE:common.py"
    ],
    "needs": [
     "audit",
@@ -946,7 +946,7 @@
    ],
    "check": [
     "python3",
-    "Tools/offboard/gen.py",
+    "FORGE:offboard/gen.py",
     "--check"
    ],
    "make": "offboard/gen.py:readme"
@@ -954,19 +954,19 @@
   "readme-bios": {
    "about": "Hardware/README.md's Works with the stock BIOS section (bios/gen.py).",
    "inputs": [
-    "Tools/data/bios.json",
+    "Data/bios.json",
     "exists:Hardware/*.kicad_pcb"
    ],
    "outputs": [
     "Hardware/README.md"
    ],
    "code": [
-    "Tools/bios/",
-    "Tools/common.py"
+    "FORGE:bios/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/bios/gen.py",
+    "FORGE:bios/gen.py",
     "--check"
    ],
    "make": "bios/gen.py:readme"
@@ -974,8 +974,8 @@
   "register": {
    "about": "REVISIONS.md and the README's Which revision to make section (revision-audit/register.py).",
    "inputs": [
-    "Tools/data/orders.json",
-    "Tools/data/tindie.json",
+    "Data/orders.json",
+    "Data/tindie.json",
     "BOM.md",
     "REVISIONS.md",
     "exists:CAD/Tops/",
@@ -986,9 +986,9 @@
     "README.md"
    ],
    "code": [
-    "Tools/revision-audit/register.py",
-    "Tools/revision-audit/labels.py",
-    "Tools/common.py"
+    "FORGE:revision-audit/register.py",
+    "FORGE:revision-audit/labels.py",
+    "FORGE:common.py"
    ],
    "needs": [
     "audit",
@@ -996,7 +996,7 @@
    ],
    "check": [
     "python3",
-    "Tools/revision-audit/register.py",
+    "FORGE:revision-audit/register.py",
     "--check"
    ],
    "make": "revision-audit/register.py:register"
@@ -1004,32 +1004,32 @@
   "logos": {
    "about": "The board logos in the 6502 Logos library and their pictures, drawn from the font (logos/generate.py --rewrite).",
    "inputs": [
-    "Tools/logos/design.json",
-    "Tools/logos/BebasNeue-Regular.woff2",
-    "ALL:Tools/data/logos.json"
+    "FORGE:logos/design.json",
+    "FORGE:logos/BebasNeue-Regular.woff2",
+    "ALL:Data/logos.json"
    ],
    "outputs": [
     "Libraries/6502 Logos.pretty/",
     "CAD/Logos/"
    ],
    "code": [
-    "Tools/logos/generate.py",
-    "Tools/logos/kicad_poly.py",
-    "Tools/common.py"
+    "FORGE:logos/generate.py",
+    "FORGE:logos/kicad_poly.py",
+    "FORGE:common.py"
    ],
    "build": [
     "python3",
-    "Tools/logos/generate.py",
+    "FORGE:logos/generate.py",
     "--rewrite"
    ],
    "check": [
     "python3",
-    "Tools/logos/generate.py",
+    "FORGE:logos/generate.py",
     "--check"
    ]
   },
   "revision-files": {
-   "about": "One board revision's derived files against its PCB: bom.csv, positions.csv, DIP sockets on a revision not yet made, the zip of one drawn, the STEP model, the schematic PDF and the images (forge/checks.py:revision).",
+   "about": "One board revision's derived files against its PCB: bom.csv, positions.csv, DIP sockets on a revision not yet made, the zip of one drawn, the STEP model, the schematic PDF and the images (core/checks.py:revision).",
    "inputs": [
     "Hardware/{board}/Rev {rev}/",
     "Production/{board}/Rev {rev}/",
@@ -1038,36 +1038,21 @@
     "CAD/Images/{board}/Rev {rev}/",
     "Models/",
     "Libraries/",
-    "Tools/data/orders.json",
-    "Tools/bom/catalog.json"
+    "Data/orders.json",
+    "FORGE:bom/catalog.json"
    ],
    "code": [
-    "Tools/forge/checks.py",
-    "Tools/bom/apply.py",
-    "Tools/bom/draft.py",
-    "Tools/forge/kicad.py",
-    "Tools/common.py"
+    "FORGE:core/checks.py",
+    "FORGE:bom/apply.py",
+    "FORGE:bom/draft.py",
+    "FORGE:core/kicad.py",
+    "FORGE:common.py"
    ],
-   "check": "forge/checks.py:revision",
+   "check": "core/checks.py:revision",
    "each": "Hardware/{board}/Rev {rev}/{board}.kicad_pcb",
    "needs": [
     "module-model"
    ]
-  },
-  "tools-sync": {
-   "about": "Tools/ the same in every repository but Tools/data/ (sync.py --check).",
-   "inputs": [
-    "ALL:Tools/"
-   ],
-   "code": [
-    "Tools/sync.py"
-   ],
-   "check": [
-    "python3",
-    "Tools/sync.py",
-    "--check"
-   ],
-   "cwd": "Tools"
   },
   "bom-check": {
    "about": "BOM.md, the carts and the boards' part fields against the catalog (bom/check.py).",
@@ -1076,17 +1061,16 @@
     "BOM.md",
     "BOM/",
     "README.md",
-    "Tools/data/"
+    "Data/"
    ],
    "code": [
-    "Tools/bom/",
-    "Tools/common.py"
+    "FORGE:bom/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/bom/check.py"
+    "FORGE:bom/check.py"
    ],
-   "cwd": "Tools/bom",
    "needs": [
     "audit"
    ]
@@ -1098,14 +1082,13 @@
     "ALL:CAD/"
    ],
    "code": [
-    "Tools/revision-audit/cadcheck.py",
-    "Tools/common.py"
+    "FORGE:revision-audit/cadcheck.py",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/revision-audit/cadcheck.py"
-   ],
-   "cwd": "Tools/revision-audit"
+    "FORGE:revision-audit/cadcheck.py"
+   ]
   },
   "library-check": {
    "about": "Footprints, symbols and 3D models named by function and the same in every repository (library/check.py).",
@@ -1113,17 +1096,16 @@
     "ALL:Hardware/",
     "ALL:Libraries/",
     "ALL:Models/",
-    "Tools/library/mapping.json"
+    "FORGE:library/mapping.json"
    ],
    "code": [
-    "Tools/library/",
-    "Tools/common.py"
+    "FORGE:library/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/library/check.py"
-   ],
-   "cwd": "Tools/library"
+    "FORGE:library/check.py"
+   ]
   },
   "schematic-check": {
    "about": "The bus connectors in every schematic (schematic/check.py).",
@@ -1132,15 +1114,14 @@
     "Hardware/*.kicad_pro"
    ],
    "code": [
-    "Tools/schematic/check.py",
-    "Tools/forge/kicad.py",
-    "Tools/common.py"
+    "FORGE:schematic/check.py",
+    "FORGE:core/kicad.py",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/schematic/check.py"
-   ],
-   "cwd": "Tools/schematic"
+    "FORGE:schematic/check.py"
+   ]
   },
   "label-shapes": {
    "about": "Every label's shape follows its signal (schematic/flow.py --check).",
@@ -1149,35 +1130,34 @@
     "Hardware/*.kicad_pro"
    ],
    "code": [
-    "Tools/schematic/flow.py",
-    "Tools/forge/kicad.py",
-    "Tools/common.py"
+    "FORGE:schematic/flow.py",
+    "FORGE:core/kicad.py",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/schematic/flow.py",
+    "FORGE:schematic/flow.py",
     "--check"
-   ],
-   "cwd": "Tools/schematic"
+   ]
   },
   "adapter-fit": {
    "about": "The pico9918's video adapters in their printed holders, on every board of the repository that takes one (cad/adapters.py, placed by cad/adapters.json): no adapter meets its holder or its board, beyond the misfits adapters.json lists, each rests on one of them, and the holes line up.",
    "when": "Models/VDP VGA Adapter.json",
    "inputs": [
-    "Tools/cad/adapters.json",
+    "FORGE:cad/adapters.json",
     "Models/VDP * Adapter.json",
     "CAD/Parts/*Adapter*/*.json",
     "CAD/Boards/*/Rev */Outline.json"
    ],
    "code": [
-    "Tools/cad/adapters.py",
-    "Tools/cad/boards.py",
-    "Tools/printed/printed.py",
-    "Tools/common.py"
+    "FORGE:cad/adapters.py",
+    "FORGE:cad/boards.py",
+    "FORGE:printed/printed.py",
+    "FORGE:common.py"
    ],
    "check": [
-    "Tools/work/venv/bin/python",
-    "Tools/cad/adapters.py",
+    "python3",
+    "FORGE:cad/adapters.py",
     "{repo}"
    ]
   },
@@ -1185,20 +1165,20 @@
    "about": "The memory cards in their sockets (cad/cards.py, placed by cad/cards.json), as solids, for each card socket the repository's boards use: the card meets nothing of its socket, touches the face it stops on, is held from above, below and the sides, and stands no lower into the board than cards.json's misfits allow.",
    "when": "Models/SD Card.json",
    "inputs": [
-    "Tools/cad/cards.json",
+    "FORGE:cad/cards.json",
     "Models/*Card*.json",
     "Models/*Socket*.step"
    ],
    "code": [
-    "Tools/cad/cards.py",
-    "Tools/cad/chips.py",
-    "Tools/cad/modules.py",
-    "Tools/forge/kicad.py",
-    "Tools/common.py"
+    "FORGE:cad/cards.py",
+    "FORGE:cad/chips.py",
+    "FORGE:cad/modules.py",
+    "FORGE:core/kicad.py",
+    "FORGE:common.py"
    ],
    "check": [
-    "Tools/work/venv/bin/python",
-    "Tools/cad/cards.py",
+    "python3",
+    "FORGE:cad/cards.py",
     "--fit",
     "{repo}"
    ]
@@ -1208,17 +1188,17 @@
    "each": "CAD/Parts/{plate}/{plate}.json",
    "data_kind": "plate",
    "inputs": [
-    "Tools/cad/standards.json"
+    "FORGE:cad/standards.json"
    ],
    "boards": [
     "Outline.json"
    ],
    "code": [
-    "Tools/cad/assembly.py",
-    "Tools/cad/plate.py",
-    "Tools/cad/boards.py",
-    "Tools/cad/flat.py",
-    "Tools/common.py"
+    "FORGE:cad/assembly.py",
+    "FORGE:cad/plate.py",
+    "FORGE:cad/boards.py",
+    "FORGE:cad/flat.py",
+    "FORGE:common.py"
    ],
    "check": "cad/assembly.py:check_target"
   },
@@ -1228,71 +1208,67 @@
     "ALL:CAD/Parts/"
    ],
    "code": [
-    "Tools/cad/shared.py",
-    "Tools/common.py"
+    "FORGE:cad/shared.py",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/cad/shared.py"
-   ],
-   "cwd": "Tools/cad"
+    "FORGE:cad/shared.py"
+   ]
   },
   "card-edges": {
    "about": "Every card and cart's edge against the standard (cardedge/cardedge.py --check).",
    "inputs": [
     "Hardware/*.kicad_pcb",
     "Libraries/",
-    "Tools/cardedge/standard.json",
-    "Tools/data/cardedge.json"
+    "FORGE:cardedge/standard.json",
+    "Data/cardedge.json"
    ],
    "code": [
-    "Tools/cardedge/",
-    "Tools/common.py"
+    "FORGE:cardedge/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/cardedge/cardedge.py",
+    "FORGE:cardedge/cardedge.py",
     "--check"
-   ],
-   "cwd": "Tools/cardedge"
+   ]
   },
   "logo-placement": {
    "about": "Every board logo's place (logos/placement.py --check).",
    "inputs": [
     "Hardware/*.kicad_pcb",
     "Libraries/6502 Logos.pretty/",
-    "Tools/logos/standard.json",
-    "Tools/data/logos.json"
+    "FORGE:logos/standard.json",
+    "Data/logos.json"
    ],
    "code": [
-    "Tools/logos/placement.py",
-    "Tools/common.py"
+    "FORGE:logos/placement.py",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/logos/placement.py",
+    "FORGE:logos/placement.py",
     "--check"
-   ],
-   "cwd": "Tools/logos"
+   ]
   },
   "logo-footprints": {
    "about": "Every board not yet made prints the library's logo (logos/embed.py --check).",
    "inputs": [
     "Hardware/*.kicad_pcb",
     "Libraries/6502 Logos.pretty/",
-    "Tools/data/logos.json",
-    "Tools/data/orders.json"
+    "Data/logos.json",
+    "Data/orders.json"
    ],
    "code": [
-    "Tools/logos/embed.py",
-    "Tools/common.py"
+    "FORGE:logos/embed.py",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/logos/embed.py",
+    "FORGE:logos/embed.py",
     "--check"
-   ],
-   "cwd": "Tools/logos"
+   ]
   },
   "production-settings": {
    "about": "The production files' settings and placement rotations (production/production.py --check).",
@@ -1300,20 +1276,19 @@
     "Hardware/*.kicad_pcb",
     "Hardware/*.kicad_pro",
     "Production/",
-    "Tools/production/options.json",
-    "Tools/production/plugin.json",
-    "Tools/production/rotations.json"
+    "FORGE:production/options.json",
+    "FORGE:production/plugin.json",
+    "FORGE:production/rotations.json"
    ],
    "code": [
-    "Tools/production/",
-    "Tools/common.py"
+    "FORGE:production/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/production/production.py",
+    "FORGE:production/production.py",
     "--check"
-   ],
-   "cwd": "Tools/production"
+   ]
   },
   "firmware-twins": {
    "about": "Firmware kept in two repositories is the same in both (firmware/twins.py).",
@@ -1321,14 +1296,13 @@
     "ALL:Firmware/"
    ],
    "code": [
-    "Tools/firmware/",
-    "Tools/common.py"
+    "FORGE:firmware/",
+    "FORGE:common.py"
    ],
    "check": [
     "python3",
-    "Tools/firmware/twins.py"
-   ],
-   "cwd": "Tools/firmware"
+    "FORGE:firmware/twins.py"
+   ]
   },
   "schematic-tests": {
    "about": "The machine's own test suite: its glue logic, built from the netlist, driven through every bus state against its memory map (Tests/check-schematics.mjs).",
@@ -1338,7 +1312,7 @@
     "Tests/check-schematics.mjs"
    ],
    "code": [
-    "Tools/forge/kicad.py"
+    "FORGE:core/kicad.py"
    ],
    "check": [
     "node",
@@ -1347,54 +1321,54 @@
    "when": "Tests/check-schematics.mjs"
   },
   "guide-lines": {
-   "about": "Every computer has a build guide for each revision line (forge/checks.py:guide_lines).",
+   "about": "Every computer has a build guide for each revision line (core/checks.py:guide_lines).",
    "inputs": [
-    "exists:Tools/data/build-notes/*.py"
+    "exists:Data/build-notes/*.py"
    ],
    "code": [
-    "Tools/forge/checks.py"
+    "FORGE:core/checks.py"
    ],
-   "check": "forge/checks.py:guide_lines"
+   "check": "core/checks.py:guide_lines"
   },
   "plan-refs": {
-   "about": "No tracked text cites the owner's plans, which live outside the repositories (forge/checks.py:plan_refs).",
+   "about": "No tracked text cites the owner's plans, which live outside the repositories (core/checks.py:plan_refs).",
    "inputs": [
     "*"
    ],
    "code": [
-    "Tools/forge/checks.py"
+    "FORGE:core/checks.py"
    ],
-   "check": "forge/checks.py:plan_refs",
+   "check": "core/checks.py:plan_refs",
    "allow": {
     "Firmware/SCP Controller/tests/bios/test_bios.c": "a test's comment cites a plan item; the built .uf2 carries the hash of every source beside it, tests included (firmware/twins.py), so changing it means building and releasing the firmware again: the owner's call",
     "Firmware/ASDA Controller/tests/bios/test_bios.c": "the SCP Controller's twin, the same comment"
    }
   },
   "forge-scope": {
-   "about": "forge marks exactly what an edit affects: each edit in scope.json (forge/checks.py:scope).",
+   "about": "forge marks exactly what an edit affects: each edit in scope.json (core/checks.py:scope).",
    "inputs": [
-    "Tools/forge/registry.json",
-    "Tools/forge/scope.json",
+    "FORGE:core/registry.json",
+    "FORGE:core/scope.json",
     "CAD/Parts/*.json",
     "CAD/Tops/*.json"
    ],
    "code": [
-    "Tools/forge/cli.py",
-    "Tools/forge/checks.py"
+    "FORGE:core/cli.py",
+    "FORGE:core/checks.py"
    ],
-   "check": "forge/checks.py:scope"
+   "check": "core/checks.py:scope"
   },
   "forge-code": {
-   "about": "Each CAD kind lists all the tooling it loads (forge/checks.py:loaded). Makes one target of each kind.",
+   "about": "Each CAD kind lists all the tooling it loads (core/checks.py:loaded). Makes one target of each kind.",
    "inputs": [
-    "Tools/forge/registry.json"
+    "FORGE:core/registry.json"
    ],
    "code": [
-    "Tools/cad/",
-    "Tools/printed/",
-    "Tools/forge/checks.py"
+    "FORGE:cad/",
+    "FORGE:printed/",
+    "FORGE:core/checks.py"
    ],
-   "check": "forge/checks.py:loaded"
+   "check": "core/checks.py:loaded"
   }
  },
  "apply": {
@@ -1403,14 +1377,14 @@
    "about": "Write the parts catalog into every schematic and PCB: supplier fields, BOM flags, DNP, and Value where the silk doesn't print it (--dry to report only, --all for five).",
    "run": [
     "python3",
-    "Tools/bom/apply.py"
+    "FORGE:bom/apply.py"
    ]
   },
   "production-settings": {
    "about": "Write options.json as every revision's fabrication-toolkit-options.json, and the rotation field onto the parts rotations.json names (--all for five).",
    "run": [
     "python3",
-    "Tools/production/production.py",
+    "FORGE:production/production.py",
     "--sync"
    ]
   },
@@ -1418,7 +1392,7 @@
    "about": "Record the installed Fabrication Toolkit's files in plugin.json, after reviewing an update: production-pin VERSION.",
    "run": [
     "python3",
-    "Tools/production/production.py",
+    "FORGE:production/production.py",
     "--pin"
    ]
   },
@@ -1426,133 +1400,133 @@
    "about": "Move one revision's logo to its place: logo-place REPO \"Board\" REV (a revision not yet made).",
    "run": [
     "python3",
-    "Tools/logos/placement.py"
+    "FORGE:logos/placement.py"
    ]
   },
   "logo-embed": {
    "about": "Put the library's logo into a revision not yet made: logo-embed REPO \"Board\" REV, or --apply [--all] for every one whose logo differs.",
    "run": [
     "python3",
-    "Tools/logos/embed.py"
+    "FORGE:logos/embed.py"
    ]
   },
   "logo-draw": {
    "about": "Draw one logo footprint into this repository's 6502 Logos library: logo-draw \"Board\" H [--png].",
    "run": [
     "python3",
-    "Tools/logos/generate.py"
+    "FORGE:logos/generate.py"
    ]
   },
   "card-edge": {
    "about": "Apply the card edge standard to one revision not yet made: card-edge REPO \"Board\" REV.",
    "run": [
     "python3",
-    "Tools/cardedge/cardedge.py"
+    "FORGE:cardedge/cardedge.py"
    ]
   },
   "new-revision": {
    "about": "Start a silk and value revision: new-revision REPO \"Board\" OLD NEW 'REF=Value;…' ['REF=catalog id;…'].",
    "run": [
     "python3",
-    "Tools/revision-audit/newrev.py"
+    "FORGE:revision-audit/newrev.py"
    ]
   },
   "chips": {
    "about": "Put each socketed chip into its socket in a board's 3D models, by the rule in cad/chips.json: chips REPO \"Board\" REV [--dry|--remove]. Models only; then forge measure the board.",
    "run": [
     "python3",
-    "Tools/cad/chips.py"
+    "FORGE:cad/chips.py"
    ]
   },
   "shunts": {
    "about": "Put a jumper shunt on each pair of header pins a builder fits one on, in a board's 3D models, by cad/shunts.json: shunts REPO \"Board\" REV [--dry|--remove]; shunts --check lists every header jumper and checks the data against jumpers.json and the PCBs. Models only; then forge measure the board.",
    "run": [
     "python3",
-    "Tools/cad/shunts.py"
+    "FORGE:cad/shunts.py"
    ]
   },
   "cards": {
    "about": "Put the memory card in each CompactFlash and SD card socket, fully inserted, in a board's 3D models, by cad/cards.json: cards REPO \"Board\" REV [--dry|--remove]; cards --check lists every card socket. Models only; then forge measure the board.",
    "run": [
     "python3",
-    "Tools/cad/cards.py"
+    "FORGE:cad/cards.py"
    ]
   },
   "breadboards": {
    "about": "Stand the solderless breadboards stuck on a board, in its 3D models, by cad/breadboards.json: on each breadboard footprint, or on a carrier footprint offset to the area a plate's data gives them: breadboards REPO \"Board\" REV [--dry|--remove]; breadboards --check lists every one. Models only; then forge make and forge check the board.",
    "run": [
     "python3",
-    "Tools/cad/breadboards.py"
+    "FORGE:cad/breadboards.py"
    ]
   },
   "plugs": {
    "about": "Put the pins on each DIP plug footprint, in a board's 3D models, by cad/plugs.json: plugs REPO \"Board\" REV [--dry|--remove]; plugs --check lists every plug and checks its pads and the board's thickness against the pins' model. Models only; then forge make and forge check the board.",
    "run": [
     "python3",
-    "Tools/cad/plugs.py"
+    "FORGE:cad/plugs.py"
    ]
   },
   "jumper": {
    "about": "Set a solder jumper's default on a revision not yet made: jumper REPO \"Board\" REV REF bridged|open, or jumper REPO \"Board\" REV remove REF….",
    "run": [
     "python3",
-    "Tools/revision-audit/jumper.py"
+    "FORGE:revision-audit/jumper.py"
    ]
   },
   "bus-connectors": {
    "about": "Draw every 6502 bus, cart and card connector on a schematic the one standard way: bus-connectors SCHEMATIC [--dry].",
    "run": [
     "python3",
-    "Tools/schematic/busfix.py"
+    "FORGE:schematic/busfix.py"
    ]
   },
   "bus-connectors-proved": {
    "about": "Run bus-connectors on schematics and prove nothing electrical changed: bus-connectors-proved SCHEMATIC… [--dry].",
    "run": [
     "python3",
-    "Tools/schematic/verify.py"
+    "FORGE:schematic/verify.py"
    ]
   },
   "hrdb-notes": {
    "about": "Put the note on what HRDB does by each bus connector whose pins 4 and 6 are EXP1/EXP0 or tied to ground.",
    "run": [
     "python3",
-    "Tools/schematic/notes.py"
+    "FORGE:schematic/notes.py"
    ]
   },
   "label-shapes": {
    "about": "Set each global label's shape from its signal's flow: label-shapes SCHEMATIC --apply.",
    "run": [
     "python3",
-    "Tools/schematic/flow.py"
+    "FORGE:schematic/flow.py"
    ]
   },
   "pcb-nets": {
    "about": "Rename nets in a PCB to follow its schematic, as text: pcb-nets PCB '{\"old\":\"new\",…}'.",
    "run": [
     "python3",
-    "Tools/schematic/pcbnets.py"
+    "FORGE:schematic/pcbnets.py"
    ]
   },
   "library-rename": {
    "about": "Rename the custom library parts in the five repositories by mapping.json, in the libraries, models and every revision.",
    "run": [
     "python3",
-    "Tools/library/rename.py"
+    "FORGE:library/rename.py"
    ]
   },
   "library-resave": {
    "about": "Load every footprint in the library and save it again in KiCad's current format, under its new name.",
    "run": [
     "python3",
-    "Tools/library/resave.py"
+    "FORGE:library/resave.py"
    ]
   },
   "library-symbols": {
    "about": "Give every repository's 6502 Parts symbol library every symbol its schematics use, the same in each.",
    "run": [
     "python3",
-    "Tools/library/sync_symbols.py"
+    "FORGE:library/sync_symbols.py"
    ]
   }
  }

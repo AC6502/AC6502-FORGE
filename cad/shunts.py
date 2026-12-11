@@ -5,13 +5,13 @@
   shunts.py REPO "Board" REV           add a shunt on each pair of pins shunts.json gives that revision, and report
   shunts.py REPO "Board" REV --dry     report only
   shunts.py REPO "Board" REV --remove  take every shunt this added back out
-  shunts.py --check                    shunts.json against Tools/data/jumpers.json and the PCBs, and list it: every
+  shunts.py --check                    shunts.json against Data/jumpers.json and the PCBs, and list it: every
                                        header jumper, its shunts and where they come from; exit 1 on a fault
   shunts.py DATA.json OUT              the model's STEP, by hand
 
 KiCad draws a pin header bare. This adds the shunt to the header's footprint as one more 3D model for each pair of pins
 it sits on, so the shunt moves with its header and every render, the STEP and the measured data get it. Which pins:
-shunts.json, one entry a header jumper on each revision, from the "What to do" of Tools/data/jumpers.json (the same
+shunts.json, one entry a header jumper on each revision, from the "What to do" of Data/jumpers.json (the same
 data the README's Jumpers tables and the BOM's shunt rows come from) and the build guides. A header left empty as
 built has no pairs; one no document gives a setting for is null and gets no shunt. Solder jumpers take no shunt and
 aren't listed. Each pair names a net one of its pins carries, and the PCB must agree, so a pin number can't put a
@@ -26,9 +26,9 @@ Only the footprints' model lists change, as text, so the production files, the B
 run on a made revision too. Running it twice changes nothing, and --remove gives the file back byte for byte. Then
 forge measure "Board/Rev", forge make and forge check for that board.
 
-The model is made by build123d (Tools/work/venv; forge runs it there), from its data file in Models/: the body a box
-with two openings on top, colored. Its bytes are kept by what they're made from (Tools/forge/kicad.py), and a model
-made again that is the same STEP in all but OpenCASCADE's order is kept as it was (Tools/forge/same.py), so its bytes
+The model is made by build123d (work/venv; forge runs it there), from its data file in Models/: the body a box
+with two openings on top, colored. Its bytes are kept by what they're made from (core/kicad.py), and a model
+made again that is the same STEP in all but OpenCASCADE's order is kept as it was (core/same.py), so its bytes
 stay the same in every repository that carries it.
 """
 import base64, hashlib, json, os, re, sys, tempfile
@@ -70,7 +70,7 @@ def _step(d):
 def step(d):
     """The STEP's bytes, kept by what it's made from: the data, this script and build123d's version."""
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept('shunt-step', [os.path.abspath(__file__)], (data, version('build123d')),
@@ -79,7 +79,7 @@ def step(d):
 
 def make(ctx):
     """forge: the shunt's STEP beside its data, the one there kept if it's the same model."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import same
     rel = ctx.spec['outputs'][0].format(**ctx.values)
     return {rel: same.keep(ctx, rel, step(ctx.data), same.step_same)}

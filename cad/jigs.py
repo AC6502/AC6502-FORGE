@@ -176,7 +176,7 @@ def svg(repo, name, spec):
     f = lambda v: f'{round(v, 3):g}'
     white = 'fill="rgb(255,255,255)" stroke="rgb(0,0,0)" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"'
     out = ['<?xml version="1.0" encoding="utf-8"?>',
-           f'<!-- Made by Tools/forge from {PARTS}/{name}/{name}.json and its boards\' measured data, CAD/Boards. Edit that, not this file. -->',
+           f'<!-- Made by forge from {PARTS}/{name}/{name}.json and its boards\' measured data, CAD/Boards. Edit that, not this file. -->',
            f'<!-- {name}: a keyswitch jig, seen from above as it sits on the board. {f(g["thickness"])} mm, printed. -->',
            f'<svg xmlns="http://www.w3.org/2000/svg" width="{f(W)}mm" height="{f(H)}mm" viewBox="0 0 {f(W)} {f(H)}" version="1.1" '
            f'data-thickness="{f(g["thickness"])}" style="background-color:rgb(255,255,255)">',

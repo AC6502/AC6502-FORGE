@@ -16,10 +16,10 @@ What the standard sets, and so what is checked and applied:
 
 Applying edits the PCB as text, leaving what already matches the standard as it was; then KiCad refills the pours
 against the new outline and holes, and saves the board. Tracks, pads and vias don't move: gproof.py --no-fill shows the
-copper unchanged but for the pours. Then run DRC, Tools/forge/forge make and forge check, and give the revision its label
+copper unchanged but for the pours. Then run DRC, forge make and forge check, and give the revision its label
 and History entry.
 
-A newest revision waiting for its fix (a made board needs a new revision) is listed in Tools/data/cardedge.json under
+A newest revision waiting for its fix (a made board needs a new revision) is listed in Data/cardedge.json under
 "pending", with the item that fixes it. It is reported but doesn't fail the check, and an entry that is no longer
 needed, because the revision passes or is no longer the newest, fails the check until it is removed."""
 import os, re, sys, math, json, uuid, subprocess, tempfile
@@ -255,13 +255,13 @@ def check(verbose):
         bd = Board(f); e = faults(bd); why = P.get(key)
         if e and why: print(f'pending  {bd.tag}: {why}') if verbose else None
         elif e: E.append(f'{bd.tag}: ' + '; '.join(e))
-        elif why: E.append(f'{bd.tag} passes: remove it from "pending" in Tools/data/cardedge.json')
+        elif why: E.append(f'{bd.tag} passes: remove it from "pending" in Data/cardedge.json')
         else:
             good += 1
             if verbose: print(f'ok       {bd.tag}')
     for key in P:
         if key not in N and key.split('|')[0] in SCOPE:
-            E.append(f'{key} in "pending" in Tools/data/cardedge.json is not a newest revision with the footprint: remove it')
+            E.append(f'{key} in "pending" in Data/cardedge.json is not a newest revision with the footprint: remove it')
     # the library's footprint: no paste on its pads
     for r in SCOPE:
         lib = f'{repo_dir(r)}/Libraries/6502 Parts.pretty/{S["footprint"]}.kicad_mod'
@@ -366,7 +366,7 @@ def apply_to(path):
     left = faults(Board(path))
     print(f'{bd.tag}: ' + ('; '.join(said) if said else 'already to the standard'))
     if left: raise SystemExit('still differs: ' + '; '.join(left))
-    if said: print('Next: kicad-cli pcb drc, Tools/forge/forge make, gproof.py --no-fill, forge check, the label and the History entry')
+    if said: print('Next: kicad-cli pcb drc, forge make, gproof.py --no-fill, forge check, the label and the History entry')
 
 
 if __name__ == '__main__':

@@ -92,8 +92,8 @@ package), so it stays at the version recorded here.
    differently, change `rotations.json` to match.
 3. Regenerate one surface-mount card with `forge make --force production/<Board>/<rev>`, and compare its `positions.csv` with the last one. Then
    regenerate every revision that isn't made, and run `production.py --all --check`.
-4. Record it: `Tools/forge/forge apply production-pin VERSION` rewrites `plugin.json` from the installed
-   files. Change this README if a setting changed meaning. Then sync and commit all five repositories.
+4. Record it: `forge apply production-pin VERSION` rewrites `plugin.json` from the installed
+   files. Change this README if a setting changed meaning. Then `forge apply production-settings --all`, and commit each repository it changed.
 
 Steps 3 and 4 go in that order on purpose: `toolkit.py` refuses an unpinned plugin. For step 3, pin it in a scratch
 checkout first, or compare by running the plugin's window on one board.

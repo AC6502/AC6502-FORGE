@@ -8,7 +8,7 @@ the last line of stdout. generate.py runs it; it isn't run by hand.
       load each library footprint, unfracture its polygons back into outlines and holes, and measure each letter
       against the generated one: the furthest any point of either boundary is from the other boundary.
 
-Coordinates are mm, y down, as in the footprint. The rules for scripting pcbnew are in Tools/README.md.
+Coordinates are mm, y down, as in the footprint. The rules for scripting pcbnew are in README.md.
 """
 import sys, os, json, uuid
 import pcbnew

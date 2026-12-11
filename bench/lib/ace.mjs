@@ -53,7 +53,7 @@ export class AceError extends Error {}
 /**
  * ACE_PORT; or with DEV_PORTS, the console of the devsim it names; or the first
  * /dev/cu.usbserial-*. On the DEV Board itself, set ACE_PORT to its console
- * (lib/dev.mjs's devPorts() finds it).
+ * (AC6502-DEV's devctl finds it, with devPorts()).
  */
 export function findAcePort() {
   if (process.env.ACE_PORT) return process.env.ACE_PORT

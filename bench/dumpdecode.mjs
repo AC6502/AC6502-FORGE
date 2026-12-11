@@ -4,10 +4,10 @@
 // summarizes and logs it as run.mjs would. The card builds print to the screen and save their
 // memory to the card, for a machine with no serial port to spare:
 //
-//   node build.mjs --card                      Tools/work/bench/cf/ROMREADS.PRG and BUSMARG.PRG, and their labels
+//   node build.mjs --card                      work/bench/cf/ROMREADS.PRG and BUSMARG.PRG, and their labels
 //   node dumpdecode.mjs romreads|busmargin DUMP.BIN [--label TEXT] [--bios FILE] [--session NAME] [--setup FILE]
 //
-// The dump is the program's memory from $0801. Symbols come from Tools/work/bench/cf/<name>.lbl, written by
+// The dump is the program's memory from $0801. Symbols come from work/bench/cf/<name>.lbl, written by
 // the card build, so decode with the build that made the dump (or name its labels with --lbl).
 
 import { readFileSync, writeFileSync } from 'node:fs'

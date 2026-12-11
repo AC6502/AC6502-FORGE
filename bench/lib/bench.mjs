@@ -1,24 +1,25 @@
 // What the bench tools share: where things are, how a program is built, and the images the
-// summaries check against. Everything is found from this file's place in Tools/bench/lib/, so the
-// tools run from any of the five repositories, with no outside paths.
+// summaries check against. Everything is found from this file's place in AC6502-FORGE's bench/lib/,
+// with the other repositories beside AC6502-FORGE.
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const LIB = dirname(fileURLToPath(import.meta.url))
-export const HERE = dirname(LIB)                 // Tools/bench
+export const HERE = dirname(LIB)                 // bench/
+export const FORGE = dirname(HERE)               // AC6502-FORGE
 export const PROGRAMS = join(HERE, 'programs')
-export const REPO = resolve(HERE, '..', '..')    // the repository this copy is in
-export const BUILD = join(REPO, 'Tools', 'work', 'bench')   // builds: Tools/work/ is ignored by git and by sync.py
-export const KICAD = dirname(REPO)               // the folder the five repositories sit in
+export const BUILD = join(FORGE, 'work', 'bench')   // builds: git ignores work/
+export const KICAD = dirname(FORGE)              // the folder the repositories sit in
 
 /** The folder of one of the five repositories, beside this one: repoDir('ACE'). */
 export const repoDir = (r) => join(KICAD, `AC6502-${r}`)
 
-/** This copy's repository: ACE, COB, DEV, KIM or VCS. */
-export const THIS_REPO = /6502-([A-Z]+)$/.exec(REPO)?.[1] ?? null
+/** The KiCad repository this run is for: FORGE_REPO (forge sets it), or the one the current folder is in; or null. */
+export const THIS_REPO = process.env.FORGE_REPO || (['ACE', 'COB', 'DEV', 'KIM', 'VCS'].find((r) =>
+  existsSync(repoDir(r)) && `${realpathSync(process.cwd())}${sep}`.startsWith(`${realpathSync(repoDir(r))}${sep}`)) ?? null)
 
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
@@ -35,7 +36,7 @@ export const stamp = (d = new Date()) => d.toISOString().replace(/[:.]/g, '-').s
 export const slug = (s) => (s ? s.replace(/\W+/g, '_') : '')
 
 /**
- * Builds programs/NAME.asm into Tools/work/bench/OUT.prg (OUT defaults to NAME) with the machine's
+ * Builds programs/NAME.asm into work/bench/OUT.prg (OUT defaults to NAME) with the machine's
  * include and linker files, and returns the program's bytes.
  */
 export function buildPrg(name, { defines = [], out = name, sub = '' } = {}) {
@@ -51,18 +52,18 @@ export function buildPrg(name, { defines = [], out = name, sub = '' } = {}) {
 
 /**
  * The machine's BIOS image, which the summaries decode ROM pages from: --bios FILE, BIOS_IMAGE,
- * or Tools/work/bench/BIOS.bin. ROM images aren't kept in git: copy the release the machine runs (from
- * AC6502-BIOS) to Tools/work/bench/BIOS.bin, or name it.
+ * or work/bench/BIOS.bin. ROM images aren't kept in git: copy the release the machine runs (from
+ * AC6502-BIOS) to work/bench/BIOS.bin, or name it.
  */
 export function biosImage(args = process.argv) {
   const p = arg('--bios', args) ?? process.env.BIOS_IMAGE ?? join(BUILD, 'BIOS.bin')
   if (!existsSync(p)) {
-    throw new Error(`no BIOS image at ${p}: copy the machine's BIOS release to Tools/work/bench/BIOS.bin, or give --bios FILE`)
+    throw new Error(`no BIOS image at ${p}: copy the machine's BIOS release to work/bench/BIOS.bin, or give --bios FILE`)
   }
   return p
 }
 
-/** The loader cart's fingerprinted image: --image FILE, or Tools/work/bench/CartReads-1M.crt (build.mjs makes it). */
+/** The loader cart's fingerprinted image: --image FILE, or work/bench/CartReads-1M.crt (build.mjs makes it). */
 export function cartImage(args = process.argv) {
   return arg('--image', args) ?? join(BUILD, 'CartReads-1M.crt')
 }

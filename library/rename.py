@@ -10,8 +10,8 @@ so a part with the same footprint and a different supplier number fits without r
 2026-11-05). The part numbers live only in the BOM fields. Each footprint's description says which parts it
 was checked against.
 
-The libraries are re-saved by KiCad (Tools/library/resave.py, in KiCad's own Python), so every copy of a part
-is in the same file format, and then made byte-identical across repos: Tools/library/check.py fails on a part
+The libraries are re-saved by KiCad (library/resave.py, in KiCad's own Python), so every copy of a part
+is in the same file format, and then made byte-identical across repos: library/check.py fails on a part
 that differs between repos. Renames don't move a pad or a line, so the Gerbers don't change.
 """
 import os,re,sys,json,glob,shutil,subprocess
@@ -26,7 +26,7 @@ def logomap(repo):
     m=dict(M.get('logos',{}));m.update(M.get('logos_by_repo',{}).get(repo,{}));return m
 if '--logos' in sys.argv:
     # The board logos only: rename the files in "6502 Logos" and every revision's PCB's reference to
-    # them. The footprints are drawn by Tools/logos/generate.py; this changes no shape, so no Gerber changes.
+    # them. The footprints are drawn by logos/generate.py; this changes no shape, so no Gerber changes.
     for repo in REPOS:
         lib=f'Libraries/6502 Logos.pretty';lm=logomap(repo)
         have=set(os.listdir(K+f'AC6502-{repo}/{lib}'))   # exact names: macOS's file system ignores case

@@ -1,8 +1,8 @@
 // A run's raw text turned into its summary. The runners use these; on its own, for a saved log:
 //   node summarize.mjs PROGRAM LOG.txt [--bios FILE] [--image FILE]
 // A summary that decodes ROM pages reads the machine's BIOS image (--bios, BIOS_IMAGE or
-// Tools/work/bench/BIOS.bin), and one of the loader cart's tests reads the cart's image (--image, or
-// Tools/work/bench/CartReads-1M.crt).
+// work/bench/BIOS.bin), and one of the loader cart's tests reads the cart's image (--image, or
+// work/bench/CartReads-1M.crt).
 
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

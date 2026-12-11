@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measures one board, once: its outline and holes, and its parts, into the data files every CAD part is made from.
 
-  measure.py BOARD.kicad_pcb BOARD.step FOLDER [--again]        run it with Tools/work/venv (forge measure does)
+  measure.py BOARD.kicad_pcb BOARD.step FOLDER [--again]        run it with work/venv (forge measure does)
 
 It writes two files in FOLDER (CAD/Boards/<Board>/Rev X/):
   Outline.json   the board's edge, its corner radius and thickness, its mounting holes and its named rule areas

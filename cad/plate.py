@@ -148,7 +148,7 @@ def svg(a):
     """The cut file: the outline black, the holes white, as LightBurn takes it; in millimeters, drawn as the computer is used and seen from above."""
     W, H = plate_size(a)
     out = [f'<?xml version="1.0" encoding="utf-8"?>',
-           f'<!-- Made by Tools/forge from {a["_data"]} and its boards\' measured data, CAD/Boards. Edit that, not this file. -->',
+           f'<!-- Made by forge from {a["_data"]} and its boards\' measured data, CAD/Boards. Edit that, not this file. -->',
            f'<!-- The plate as the computer is used, seen from above: front edge at the bottom. One 3 mm layer; cut {a["plate"]["layers"]}. -->',
            f'<svg xmlns="http://www.w3.org/2000/svg" width="{_f(W)}mm" height="{_f(H)}mm" viewBox="0 0 {_f(W)} {_f(H)}" version="1.1" style="background-color:rgb(255,255,255)">',
            f'<path d="{outline_d(a)}" fill="rgb(0,0,0)" stroke-linecap="round" stroke-linejoin="round" />']

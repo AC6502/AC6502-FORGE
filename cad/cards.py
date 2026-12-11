@@ -25,10 +25,10 @@ Only the footprints' model lists change, as text, so the production files, the B
 run on a made revision too. Running it twice changes nothing, and --remove gives the file back byte for byte. Then
 forge measure "Board/Rev" (where the board is measured), forge make and forge check for that board.
 
-A card's model is made by build123d (Tools/work/venv; forge runs it there), from its data file in Models/: the body
+A card's model is made by build123d (work/venv; forge runs it there), from its data file in Models/: the body
 an outline extruded, less its cuts and holes; its label let into the top, with its name in Bebas Neue; any parts (an
-SD card's pads and slider) let into it. Its bytes are kept by what they're made from (Tools/forge/kicad.py), and a
-model made again that is the same STEP in all but OpenCASCADE's order is kept as it was (Tools/forge/same.py), so its
+SD card's pads and slider) let into it. Its bytes are kept by what they're made from (core/kicad.py), and a
+model made again that is the same STEP in all but OpenCASCADE's order is kept as it was (core/same.py), so its
 bytes stay the same in every repository that carries it.
 """
 import base64, glob, hashlib, json, math, os, re, sys, tempfile
@@ -119,7 +119,7 @@ def _step(d):
 def step(d):
     """The STEP's bytes, kept by what it's made from: the data, this script, the font and build123d's version."""
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept('card-step', [os.path.abspath(__file__), os.path.join(HERE, 'modules.py'), FONT],
@@ -128,7 +128,7 @@ def step(d):
 
 def make(ctx):
     """forge: the card's STEP beside its data, the one there kept if it's the same model."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import same
     rel = ctx.spec['outputs'][0].format(**ctx.values)
     return {rel: same.keep(ctx, rel, step(ctx.data), same.step_same)}

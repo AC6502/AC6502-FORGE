@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """BOM.md and the Digi-Key and Mouser cart files of a repository, from its PCB files, assignment.json, catalog.json,
-rules.json and Tools/data/bom.json. forge makes them (bom(ctx)); gen_bom.py [--all] writes them directly."""
+rules.json and Data/bom.json. forge makes them (bom(ctx)); gen_bom.py [--all] writes them directly."""
 import re,os,sys,glob,json,csv,io,math,collections,urllib.parse
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','revision-audit'));import labels
 from apply import footprints,props,fp_ref,silk_value,FIT,DNP_REF,H,K,C,O,status,RULES,BOMDATA
@@ -47,14 +47,14 @@ STRIP=re.compile(r'pinheader-([12])x(\d+)-2\.54-vertical')
 # Machined round pins for a DIP plug, cut from one strip: a footprint's pins are counted from its name (DIP-28 ...)
 MACHINED=re.compile(r'pinstrip-machined-1x(\d+)-2\.54');MPINS={}
 SOCK=re.compile(r'^DIP-(\d+)_W([\d.]+)mm_Socket');ZIF=re.compile(r'^DIP_Socket-(\d+)_')
-# each revision's rows, notes and strips the PCB can't hold, from Tools/data/bom.json
+# each revision's rows, notes and strips the PCB can't hold, from Data/bom.json
 def _per(field,f=lambda v:v):
     return {tuple(k.split('|')):f(v[field]) for k,v in BOMDATA.items() if field in v}
 EXTRA=_per('extra',lambda rows:[(x['part'],x['digikey'],x['mouser'],x['qty'],x['refs'],x['other']) for x in rows])
 SKIP=_per('skip',set);EXTRA_NOTE=_per('note');EXTRA_STRIP=_per('strip')
 REF_NOTE={(*k,ref):t for k,v in _per('notes').items() for ref,t in v.items()}
 REF_ISSUE={(*k,ref):t for k,v in _per('issues').items() for ref,t in v.items()}
-# Shunts, from Tools/data/jumpers.json: one row per revision, for every header a builder fits a shunt on; the part is the
+# Shunts, from Data/jumpers.json: one row per revision, for every header a builder fits a shunt on; the part is the
 # catalog's "shunt-2.54"
 def _shunts():
     S=C['shunt-2.54'];row=(f"Shunt, 2.54 mm, white: {part_name(S)}",S['digikey'],S['mouser'])
@@ -127,14 +127,12 @@ def cart(head,tot):
         ref=', '.join(refs).replace('–','-');ref=ref if len(ref)<=40 else ref[:37]+'...'
         w.writerow([n,mpn,q,ref])
     return o.getvalue()
-BS='<!-- Build notes: hand-written. Tools/bom/gen_bom.py keeps everything between these two markers. -->'
-BS_OLD=BS.replace('Tools/','tools/')   # the marker before the tools moved into the repositories
+BS='<!-- Build notes: hand-written. forge keeps everything between these two markers. -->'
 BE='<!-- End of build notes. -->'
 def build_notes(repo):
     """The build notes are hand-written in BOM.md, between BS and BE. They moved there from the README on 2026-11-05."""
     f=f'{K}AC6502-{repo}/BOM.md'
     t=open(f,encoding='utf-8').read() if os.path.exists(f) else ''
-    t=t.replace(BS_OLD,BS)
     if BS not in t: return ''
     return t[t.index(BS)+len(BS):t.index(BE)].strip('\n')
 def known(repo):

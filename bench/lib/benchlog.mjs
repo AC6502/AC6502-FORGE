@@ -13,7 +13,7 @@
 // The runners take the same three flags:
 //   --session NAME   the session's folder: logs/<today>-NAME/ (default: the program's name). A run
 //                    with the same NAME on the same day joins that session.
-//   --setup FILE     the session's setup, as JSON (Tools/bench/setup.example.json). Needed for the
+//   --setup FILE     the session's setup, as JSON (bench/setup.example.json). Needed for the
 //                    first run of a session; kept in the folder as setup.json, and read from there
 //                    after. A later --setup replaces it.
 //   --log-dir DIR    log somewhere other than a repository's Bench/, such as a scratch folder for a
@@ -107,6 +107,9 @@ export class Session {
     let setup = setupFile ? JSON.parse(readFileSync(setupFile, 'utf8')) : null
     // Where it's logged: the machine's repository, or the board's for a board tested on its own.
     const repo = arg('--repo', args) ?? setup?.repo ?? MACHINES[setup?.machine] ?? THIS_REPO
+    if (!logDir && !repo) {
+      throw new Error("which repository logs this? Run it from inside the machine's repository, or name the machine in --setup")
+    }
     this.root = logDir ?? join(repoDir(repo), 'Bench')
     this.repo = logDir ? null : repo
     this.date = localDate()
@@ -116,7 +119,7 @@ export class Session {
     if (!setup && existsSync(saved)) setup = JSON.parse(readFileSync(saved, 'utf8'))
     if (!setup) {
       throw new Error(`a new session needs --setup FILE: what machine, boards, parts, jumpers, clock and ROM it runs on ` +
-        `(Tools/bench/setup.example.json). It is logged in ${relative(process.cwd(), this.dir) || this.dir}`)
+        `(bench/setup.example.json). It is logged in ${relative(process.cwd(), this.dir) || this.dir}`)
     }
     this.setup = setup
     mkdirSync(this.dir, { recursive: true })

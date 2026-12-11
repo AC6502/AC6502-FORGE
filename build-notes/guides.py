@@ -2,18 +2,18 @@
 """The printed build guides: one per computer for each revision line, at
 Docs/Build Guide/Rev <rev>/<computer> Build Guide.pdf. forge makes each (guide(ctx)), from its module.
 
-A guide is a module in this repository's Tools/data/build-notes/, named rev<line>.py (rev10.py, rev11.py). It defines
+A guide is a module in this repository's Data/build-notes/, named rev<line>.py (rev10.py, rev11.py). It defines
 GUIDE, a dict:
   computer   'ACE'
   rev        '1.0'
   boards     [(repo, board, rev)]: every board the guide covers, in the order it lists them
-  svgs       {key: (repo, board, rev)}: the boards its figures draw, exported as Tools/work/build-notes/<repo>/svg/<key>-F.svg
+  svgs       {key: (repo, board, rev)}: the boards its figures draw, exported as work/build-notes/<repo>/svg/<key>-F.svg
              and the rest (figs.py), with their parts and pads in figs.BOARDS[key]
 and pages(G), which returns the guide's pages as HTML, written with guide.py's blocks and figs.py's figures. Modules in
 that folder whose names start with '_' are its helpers, such as a computer's own figures.
 
 Building needs KiCad (kicad-cli and its Python) and Google Chrome, which prints the HTML to PDF. Chrome stamps the
-time into the PDF, so a guide whose pages come out the same keeps the PDF that's there (forge/same.py).
+time into the PDF, so a guide whose pages come out the same keeps the PDF that's there (core/same.py).
 """
 import importlib.util, json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 from common import K, KC, kicad  # noqa: E402
 import figs  # noqa: E402
 from guide import html as guide_html  # noqa: E402
-sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+sys.path.insert(0, os.path.join(TOOLS, 'core'))
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
@@ -34,7 +34,7 @@ def pcb_path(repo, board, rev):
 def load(repo, name):
     """A guide's module, under a name of its own, so two repositories' rev10.py never meet. Its helpers are imported
     by their own names, which carry the computer's (_ace_figs.py)."""
-    d = f'{K}AC6502-{repo}/Tools/data/build-notes'
+    d = f'{K}AC6502-{repo}/Data/build-notes'
     if d not in sys.path:
         sys.path.insert(0, d)
     spec = importlib.util.spec_from_file_location(f'guide_{repo}_{name}', f'{d}/{name}.py')
@@ -48,7 +48,7 @@ def out_path(repo, G):
 
 
 def pcb_data(pcb):
-    """pcb.py's JSON for a figure board: KiCad's Python run once per PCB content (forge/kicad.py)."""
+    """pcb.py's JSON for a figure board: KiCad's Python run once per PCB content (core/kicad.py)."""
     return json.loads(kicad.pcb_script(os.path.join(HERE, 'pcb.py'), pcb))
 
 
@@ -61,7 +61,7 @@ def export(repo, G, work):
         for key, b in G.get('svgs', {}).items():
             pcb = pcb_path(*b)
             bare = f'{t}/{key}.kicad_pcb'
-            subprocess.run(['python3', os.path.join(HERE, 'strip_models.py'), pcb, bare], check=True)
+            subprocess.run([sys.executable, os.path.join(HERE, 'strip_models.py'), pcb, bare], check=True)
             for s in 'FB':
                 m = ['--mirror'] if s == 'B' else []
                 for suffix, layers in (('', f'{s}.Silkscreen,{s}.Mask,Edge.Cuts'), ('-cu', f'{s}.Cu,{s}.Silkscreen,Edge.Cuts')):
@@ -92,7 +92,7 @@ def guide(ctx):
     repo, name = ctx.repo, f"rev{ctx.values['line']}"
     mod = load(repo, name)
     G = {**mod.GUIDE, 'repo': repo}
-    work = f'{K}AC6502-{repo}/Tools/work/build-notes'
+    work = os.path.join(TOOLS, 'work', 'build-notes', repo)
     export(repo, G, work)
     pages = mod.pages(G)
     page = f'{work}/{name}.html'

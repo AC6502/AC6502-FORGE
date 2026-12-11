@@ -6,7 +6,7 @@ import draft
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))));import common;from common import K,SCOPE,files,load,save
 H=os.path.dirname(os.path.abspath(__file__))
 C=json.load(open(H+'/catalog.json'));O=load('orders.json')
-# the parts lists' rules (rules.json) and each revision's data the KiCad files can't hold (Tools/data/bom.json)
+# the parts lists' rules (rules.json) and each revision's data the KiCad files can't hold (Data/bom.json)
 RULES=json.load(open(H+'/rules.json'));VALUE=RULES['values'];COSMETIC=set(RULES['cosmetic']);SET_DNP=set(RULES['set_dnp'])
 BOMDATA={k:v for k,v in load('bom.json').items() if not k.startswith('_')}
 # made or drawn boards whose build notes say to fit something else: the BOM has to order what is fitted

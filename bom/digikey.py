@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Digi-Key Product Information V4. The keys come from Tools/.env, which git ignores: DIGIKEY_CLIENT_ID and DIGIKEY_SECRET."""
+"""Digi-Key Product Information V4. The keys come from .env here, which git ignores: DIGIKEY_CLIENT_ID and DIGIKEY_SECRET."""
 import json,os,re,time,urllib.parse,urllib.request
 def _env():
     o={}

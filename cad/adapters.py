@@ -1,10 +1,10 @@
 """The pico9918's video adapters as 3D models, and where each sits on the boards that take one. Needs build123d:
-Tools/work/venv; forge runs it there.
+work/venv; forge runs it there.
 
   make(ctx)                  forge: Models/<name>.step, from Models/<name>.json (kind "adapter model")
   poses(repo)                [Pose]: each adapter each board can take, in its printed holder, in the board's frame
   adapters.py REPO           the poses and the fit, and the check's faults: forge check runs it (it needs build123d,
-                             so it is a command under Tools/work/venv, not a function in forge's own Python)
+                             so it is a command under work/venv, not a function in forge's own Python)
   adapters.py DATA.json OUT  a model's STEP, by hand
 
 The pico9918 reaches its video adapter (VGA, HDMI or SCART) by a flat cable, and the adapter is held at the board's back
@@ -18,8 +18,8 @@ Its frame: x across the board, 0 at the middle of its width; y 0 at the socket's
 board running back to y = -depth; z 0 the board's underside. The numbers are measurements, from the pico9918 project's
 published Gerbers and placement files where there are some, from the owner's adapter and printed holders where there
 aren't; nothing of its artwork is copied (its license, CERN-OHL-S, differs from this repository's), and a model has no
-text. The model's bytes are kept by what they're made from (Tools/forge/kicad.py), and one made again that is the same
-STEP in all but OpenCASCADE's order is kept as it was (Tools/forge/same.py), so its bytes stay the same in every
+text. The model's bytes are kept by what they're made from (core/kicad.py), and one made again that is the same
+STEP in all but OpenCASCADE's order is kept as it was (core/same.py), so its bytes stay the same in every
 repository that carries it.
 
 Where it sits: adapters.json. The board's frame, because the holder bolts to the board alone: the ACE Board and VCS
@@ -33,7 +33,7 @@ Every number of a pose comes from data: the holder's frame on the board from the
 measured holes, by reference, against the holder's own cut steps), and the adapter's place in the holder from the
 adapter's mounting holes against the holder's holes for them. Every holder's frame has the socket towards +y. Heights:
 where the board sits in the holder's frame and what the adapter rests on, from adapters.json, which says where each
-comes from. The check builds the board (its measured outline and holes), the holder (Tools/printed/printed.py) and the
+comes from. The check builds the board (its measured outline and holes), the holder (printed/printed.py) and the
 adapter as solids and fails on any overlap of more than 0.01 mm³ that adapters.json's misfits don't list with its
 volume, on an adapter resting on nothing, and on holes that don't line up.
 """
@@ -147,7 +147,7 @@ def _step(d):
 def step(d):
     """The STEP's bytes, kept by what it's made from: the data, this script and build123d's version."""
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept('adapter-step', [os.path.abspath(__file__)], (data, version('build123d')),
@@ -156,7 +156,7 @@ def step(d):
 
 def make(ctx):
     """forge: the adapter's STEP beside its data, the one there kept if it's the same model."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import same
     rel = ctx.spec['outputs'][0].format(**ctx.values)
     return {rel: same.keep(ctx, rel, step(ctx.data), same.step_same)}
@@ -259,7 +259,7 @@ def poses(repo):
 def scene(repo, e, rev, adapter):
     """(pose, board, holder, adapter) as solids in the board's frame, y up: z 0 the board's top face."""
     from build123d import Cylinder, BuildSketch, Polygon, Pos, Rot, extrude
-    from printed import printed                 # Tools/printed/printed.py
+    from printed import printed                 # printed/printed.py
     pose, x = _pose(repo, e, rev, adapter)
     q = x['board']
     with BuildSketch() as sk:

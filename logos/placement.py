@@ -22,7 +22,7 @@ board's outline, so they don't depend on where a footprint's origin sits.
 Moving a logo edits the footprint's (at …) as text and nothing else. It is silk only: no copper moves, and a label
 stays as it is. On a board the owner routed, agents propose the move and the owner approves it.
 
-A newest revision waiting for its move is listed in Tools/data/logos.json under "pending", with the item that moves it.
+A newest revision waiting for its move is listed in Data/logos.json under "pending", with the item that moves it.
 It is reported but doesn't fail the check, and an entry that is no longer needed fails the check until it is removed.
 A board whose logo has no other place to go (the owner rules each one) is listed under "exceptions", with the reason:
 its logo stays where it is, and the check fails if the entry is no longer needed.
@@ -189,12 +189,12 @@ def newest():
 def check(verbose):
     D = load('logos.json'); P, X = D.get('pending', {}), D.get('exceptions', {})
     E = []; N = newest(); O = orders(); good = made = none = kept = 0
-    for key in sorted(set(P) & set(X)): E.append(f'{key} is both pending and an exception in Tools/data/logos.json')
+    for key in sorted(set(P) & set(X)): E.append(f'{key} is both pending and an exception in Data/logos.json')
     for key, f in sorted(N.items()):
         bd = Board(f); e, how = faults(bd); why = P.get(key); st = status(O, bd.repo, bd.board, bd.rev)
         if key in X:
             if e is None or st != 'drawn' or not e:
-                E.append(f'{bd.tag} needs no exception: remove it from "exceptions" in Tools/data/logos.json')
+                E.append(f'{bd.tag} needs no exception: remove it from "exceptions" in Data/logos.json')
             else:
                 kept += 1
                 if verbose: print(f'except   {bd.tag}: {"; ".join(e)}  [{X[key]}]')
@@ -202,24 +202,24 @@ def check(verbose):
         if e is None:
             none += 1
             if verbose: print(f'no logo  {bd.tag}')
-            if why: E.append(f'{bd.tag} has no board logo: remove it from "pending" in Tools/data/logos.json')
+            if why: E.append(f'{bd.tag} has no board logo: remove it from "pending" in Data/logos.json')
             continue
         if st != 'drawn':
             made += 1
             if verbose: print(f'{st:8} {bd.tag}: {"; ".join(e) if e else "to the rule"}')
-            if why: E.append(f'{bd.tag} is {st}: remove it from "pending" in Tools/data/logos.json')
+            if why: E.append(f'{bd.tag} is {st}: remove it from "pending" in Data/logos.json')
             continue
         if e and why:
             if verbose: print(f'pending  {bd.tag}: {"; ".join(e)}  [{why}]')
         elif e: E.append(f'{bd.tag}: ' + '; '.join(e))
-        elif why: E.append(f'{bd.tag} passes: remove it from "pending" in Tools/data/logos.json')
+        elif why: E.append(f'{bd.tag} passes: remove it from "pending" in Data/logos.json')
         else:
             good += 1
             if verbose: print(f'ok       {bd.tag}: {how}')
     for sec, L in (('pending', P), ('exceptions', X)):
         for key in L:
             if key not in N and key.split('|')[0] in SCOPE:
-                E.append(f'{key} in "{sec}" in Tools/data/logos.json is not a newest revision: remove it')
+                E.append(f'{key} in "{sec}" in Data/logos.json is not a newest revision: remove it')
     for e in E: print(e)
     print(f'logos: {len(N)} newest revisions, {good} to the rule, {sum(1 for k in N if k in P)} pending, {kept} exceptions, '
           f'{made} made or ordered (not checked), {none} without a board logo, {len(E)} faults')

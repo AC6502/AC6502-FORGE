@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mouser Search API. The key comes from Tools/.env, which git ignores (MOUSER_API_KEY or any variable with MOUSER in its name)."""
+"""Mouser Search API. The key comes from .env here, which git ignores (MOUSER_API_KEY or any variable with MOUSER in its name)."""
 import json,os,re,urllib.request
 def _key():
     p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','.env')

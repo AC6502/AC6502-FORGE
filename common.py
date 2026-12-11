@@ -1,35 +1,43 @@
-"""Where things are, for every tool in Tools/.
+"""Where things are, for every tool here.
 
-Tools/ is the same in all five AC6502 KiCad repositories (AC6502-ACE, -COB, -DEV, -KIM and -VCS), apart from
-Tools/data/, which holds this repository's own records, and any folder listed in sync.py as belonging to one
-repository. The five repositories sit side by side in one folder, as GitHub clones them.
+AC6502-FORGE sits beside the repositories it works on, in one folder, as GitHub clones them. The five KiCad
+repositories are AC6502-ACE, -COB, -DEV, -KIM and -VCS.
 
-A tool acts on this repository by default. With --all it acts on all five, which must then be checked out beside this
-one.
+A tool acts on one repository: the one it is run from inside, or the one forge names in FORGE_REPO. With --all it acts
+on all five, which must then be checked out beside this one.
 
-  ROOT    this repository                       K      the folder that holds the five, ending in '/'
-  THIS    'COB' for AC6502-COB                    ALL    the five short names
+  FORGE   this repository's folder              K      the folder that holds them all, ending in '/'
+  THIS    'COB' for AC6502-COB, or None           ALL    the five short names
   SCOPE   the repositories this run acts on: (THIS,), or ALL with --all
 
-Data. Each repository's records live in its own Tools/data/*.json, keyed by repository ('COB|Board|1.0' or an
-entry's "repo"), so a change to one board's records commits only that repository. load() merges every repository
-checked out beside this one; save() writes each repository's share back, touching only files whose content changed.
-Generated files go to Tools/work/, which git ignores.
+Data. Each repository's records live in its own Data/*.json, keyed by repository ('COB|Board|1.0' or an entry's
+"repo"), so a change to one board's records commits only that repository. load() merges every repository checked out
+beside this one; save() writes each repository's share back, touching only files whose content changed. Generated files
+go to work/ here, which git ignores.
 """
 import os,sys,json,glob,re
 # The owner's plans (KICAD.md, CAD.md, PLAN.md, TOOLING.md, BENCH.md, CONSISTENCY.md, the working folder 6502-WORKING
 # they sit in, and their item numbers such as K33) live outside the repositories, so text a tool writes into a README,
 # REVISIONS.md or BOM.md must never cite them.
 PLAN_REF=re.compile(r'\b(?:KICAD|CAD|PLAN|TOOLING|BENCH|CONSISTENCY)\.md\b|\b6502-WORKING\b|\bK\d{1,2}[a-z]?\b')
-TOOLS=os.path.dirname(os.path.abspath(__file__))
-ROOT=os.path.dirname(TOOLS)
-K=os.path.dirname(ROOT)+'/'
+FORGE=os.path.dirname(os.path.abspath(__file__))
+K=os.path.dirname(FORGE)+'/'
 ALL=('ACE','COB','DEV','KIM','VCS')
-THIS=os.path.basename(ROOT).split('-')[-1]
-if THIS not in ALL: raise SystemExit(f'Tools/ must sit in one of AC6502-{"/".join(ALL)}, not in {ROOT}')
-WORK=os.path.join(TOOLS,'work')
-# KiCad's paths, and its exports made once per file content (forge/kicad.py): the one place either is named
-sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'forge'));import kicad;from kicad import KC,KPY,SHARED,MODELS
+def _here():
+    """The KiCad repository this run is for: FORGE_REPO, or the one the current folder is in; None in neither."""
+    r=os.environ.get('FORGE_REPO')
+    if r:
+        if r not in ALL: raise SystemExit(f'FORGE_REPO is {r}: it must be one of {", ".join(ALL)}')
+        return r
+    d=os.path.realpath(os.getcwd())
+    for r in ALL:
+        top=os.path.realpath(f'{K}AC6502-{r}')
+        if d==top or d.startswith(top+os.sep): return r
+    return None
+THIS=_here()
+WORK=os.path.join(FORGE,'work')
+# KiCad's paths, and its exports made once per file content (core/kicad.py): the one place either is named
+sys.path.insert(0,os.path.join(FORGE,'core'));import kicad;from kicad import KC,KPY,SHARED,MODELS
 def present():
     """The five that are checked out beside this one, in the usual order."""
     return tuple(r for r in ALL if os.path.isdir(f'{K}AC6502-{r}/Hardware'))
@@ -39,7 +47,9 @@ def scope(argv=None):
         missing=[r for r in ALL if r not in present()]
         if missing: raise SystemExit(f'--all needs every repository beside this one; missing: {", ".join("AC6502-"+r for r in missing)}')
         return ALL
-    return (THIS,)
+    if THIS: return (THIS,)
+    if os.environ.get('FORGE_CLI'): return ()      # forge itself: it names each target's repository
+    raise SystemExit(f'run this from inside one of AC6502-{"/".join(ALL)}, or give --all')
 SCOPE=scope()
 ALLFLAG=['--all'] if SCOPE==ALL else []   # pass on to a tool run as a subprocess
 def repo_dir(r): return f'{K}AC6502-{r}'
@@ -61,8 +71,10 @@ def repo_of(path):
 # with '_' are notes about the file, kept in every copy.
 DATA={'orders.json':'sections','offboard.json':'sections','assignment.json':'flat','bom.json':'flat',
       'tindie.json':'flat','jumpers.json':'list','bios.json':'list','audit.json':'list','cardedge.json':'sections','logos.json':'sections'}
-GENERATED={'audit.json'}   # written by a tool into Tools/work/, never committed
-def _path(r,name): return f'{K}AC6502-{r}/Tools/{"work" if name in GENERATED else "data"}/{name}'
+GENERATED={'audit.json'}   # written by a tool into work/, never committed
+def _path(r,name):
+    if name in GENERATED: return os.path.join(WORK,name[:-len('.json')],f'{r}.json')
+    return f'{K}AC6502-{r}/Data/{name}'
 def _key_repo(k): return k.split('|',1)[0]
 def _share(obj,r,kind):
     if kind=='list': return [e for e in obj if e.get('repo')==r]
@@ -80,7 +92,7 @@ def load(name,repos=None):
     for r in (repos or present()):
         p=_path(r,name)
         if not os.path.exists(p):
-            if name in GENERATED and r in SCOPE: raise SystemExit(f'{p} is missing: run Tools/revision-audit/audit.py{" --all" if len(SCOPE)>1 else ""} first')
+            if name in GENERATED and r in SCOPE: raise SystemExit(f'{p} is missing: run revision-audit/audit.py{" --all" if len(SCOPE)>1 else ""} first')
             continue
         d=json.load(open(p,encoding='utf-8'))
         if kind=='list': out+=d
@@ -104,7 +116,7 @@ def save(name,obj,repos=None):
 
 
 # Hardware/README.md holds the board-by-board detail and the tables bios/gen.py, jumpers/gen.py and offboard/gen.py
-# write. Their text, much of it from Tools/data, is written as if from the repository's top, so it is rewritten here
+# write. Their text, much of it from Data, is written as if from the repository's top, so it is rewritten here
 # for a page one folder down: a path goes up a level, and an anchor that isn't on that page points at the README
 # that has it (the front README, or a folder's).
 HARDWARE_README = 'Hardware/README.md'

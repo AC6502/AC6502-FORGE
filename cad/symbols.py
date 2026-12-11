@@ -69,6 +69,6 @@ def files(spec):
             fn = name + ('' if st == 'solid' else ' outline') + '.svg'
             title = means + ('' if st == 'solid' else ' (used if fitted)')
             out[fn] = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{h * len(ss):g}mm" height="{h:g}mm" viewBox="0 0 {W * len(ss):g} {W:g}">'
-                       f'<!-- Made by Tools/forge from Symbols.json. Edit that, not this file. --><title>{title}</title>'
+                       f'<!-- Made by forge from Symbols.json. Edit that, not this file. --><title>{title}</title>'
                        f'{tile(ss, st)}</svg>\n')
     return out

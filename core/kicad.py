@@ -17,8 +17,8 @@
 
 An export is keyed by what it's made from, never by where: the content of each file it reads, the script that made
 it (for pcb_script), its options and KiCad's version. So a file moved, or the same file in another repository, is
-exported once. The results live in Tools/work/extract/ (ignored by git) in each repository, and a lookup tries all
-five. Deleting them costs time, never correctness: they're KiCad's output for exact inputs, not a record of anything.
+exported once. The results live in work/extract/ (ignored by git). Deleting them costs time, never correctness:
+they're KiCad's output for exact inputs, not a record of anything.
 A netlist's header names the schematic it was first made from and when; no tool reads those two lines.
 """
 import concurrent.futures, glob, hashlib, json, os, plistlib, re, shutil, subprocess, sys, tempfile
@@ -30,9 +30,7 @@ SHARED = f'{APP}/Contents/SharedSupport'     # KiCad's own libraries
 MODELS = f'{SHARED}/3dmodels'
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.path.join(TOOLS, 'work', 'extract')
-K = os.path.dirname(os.path.dirname(TOOLS))
-STORES = [STORE] + [f'{K}/AC6502-{r}/Tools/work/extract' for r in ('ACE', 'COB', 'DEV', 'KIM', 'VCS')
-                    if os.path.realpath(f'{K}/AC6502-{r}/Tools') != os.path.realpath(TOOLS)]
+K = os.path.dirname(TOOLS)
 WORKERS = 8
 _version = None
 
@@ -59,16 +57,13 @@ def key(kind, files, *extra):
 
 
 def find(k):
-    """The stored result for a key, in any repository's store; None if there's none."""
-    for s in STORES:
-        p = os.path.join(s, k)
-        if os.path.exists(p):
-            return p
-    return None
+    """The stored result for a key; None if there's none."""
+    p = os.path.join(STORE, k)
+    return p if os.path.exists(p) else None
 
 
 def _store(k, make):
-    """make(tmp) writes the result to tmp (a file or a folder); it's moved into this repository's store whole."""
+    """make(tmp) writes the result to tmp (a file or a folder); it's moved into the store whole."""
     p = find(k)
     if p:
         return p
@@ -175,8 +170,8 @@ if __name__ == '__main__':
     if a[:1] == ['netlist'] and len(a) == 2:
         print(netlist(os.path.abspath(a[1])))
     elif a[:1] == ['prefetch-netlists']:
-        here = os.path.basename(os.path.dirname(TOOLS)).split('-')[-1]
-        made = netlists(_schematics(['ACE', 'COB', 'DEV', 'KIM', 'VCS'] if '--all' in a else [here]))
-        print(f'{len(made)} netlists')
+        sys.path.insert(0, TOOLS)
+        from common import SCOPE
+        print(f'{len(netlists(_schematics(SCOPE)))} netlists')
     else:
         sys.exit(__doc__)

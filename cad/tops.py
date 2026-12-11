@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The rules that derive a board's top from its measured data, where its plate's data places the board, the
 top's spec (in its data file) and the standards. forge derive runs them (topdata.py) and writes what they give to the
-top's data file, for review; nothing else does. Needs shapely: run it with Tools/work/venv.
+top's data file, for review; nothing else does. Needs shapely: run it with work/venv.
 
   tops.py --report REPO BOARD REV    print the openings and why each is there, as JSON
   add --enclosure for the top of the board's enclosure: the board's outline grown by enclosure_grow

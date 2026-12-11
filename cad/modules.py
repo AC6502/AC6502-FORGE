@@ -1,5 +1,5 @@
 """A module's 3D model, from its data file: a part that plugs into a DIP socket in place of a chip (the pico9918, the
-ARMSID, the DS1511Y), which KiCad's library has no model for. Needs build123d: Tools/work/venv; forge runs it there.
+ARMSID, the DS1511Y), which KiCad's library has no model for. Needs build123d: work/venv; forge runs it there.
 
   make(ctx)                  forge: Models/<name>.step, from Models/<name>.json
   modules.py DATA.json OUT   the same, by hand
@@ -16,8 +16,8 @@ Every solid has a color from the data's palette, so KiCad's renders and the boar
 Bebas Neue, the project's own font, never copied from another project's artwork: the numbers in a data file are
 measurements, from the maker's published files where there are some, from the owner's module where there aren't.
 
-The model's bytes are kept by what they're made from (Tools/forge/kicad.py), and a model made again that is the same
-STEP in all but OpenCASCADE's order is kept as it was (Tools/forge/same.py), so its bytes stay the same in every
+The model's bytes are kept by what they're made from (core/kicad.py), and a model made again that is the same
+STEP in all but OpenCASCADE's order is kept as it was (core/same.py), so its bytes stay the same in every
 repository that carries it.
 """
 import base64, hashlib, json, os, sys, tempfile
@@ -141,7 +141,7 @@ def _step(d):
 def step(d):
     """The STEP's bytes, kept by what it's made from: the data, this script, the font and build123d's version."""
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept('module-step', [os.path.abspath(__file__), FONT], (data, version('build123d')),
@@ -150,7 +150,7 @@ def step(d):
 
 def make(ctx):
     """forge: the module's STEP beside its data, the one there kept if it's the same model."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import same
     rel = ctx.spec['outputs'][0].format(**ctx.values)
     return {rel: same.keep(ctx, rel, step(ctx.data), same.step_same)}

@@ -5,7 +5,7 @@ Generated from a data file and the board's measured data, so a base never disagr
   geometry(repo, board, spec) the base as drawn: its outline, the board's outline inside its rim, and a boss under
                               every mounting hole, in the base's own frame; and its faults: a listed revision whose
                               outline or holes aren't the first's, or a part on the board's underside
-  stl_bytes(repo, board, spec) the STL, with build123d (Tools/work/venv); forge make (parts.py:base) writes it
+  stl_bytes(repo, board, spec) the STL, with build123d (work/venv); forge make (parts.py:base) writes it
   hardware(g)                 the hardware that holds the enclosure together, counted from the base's bosses, for its
                               drawing (dimensioned.py) and the renders' model of it
 
@@ -195,7 +195,7 @@ def stl_bytes(repo, board, spec):
     if not p.is_valid:
         raise SystemExit(f'{board} base: the solid build123d made is not valid')
     verts, tris = p.tessellate(0.02, 0.2)
-    head = b'Base.stl: made by Tools/forge'.ljust(80, b' ')
+    head = b'Base.stl: made by forge'.ljust(80, b' ')
     body = bytearray()
     for a, b, c in tris:
         A, B, C = verts[a], verts[b], verts[c]

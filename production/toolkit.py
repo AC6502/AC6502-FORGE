@@ -15,8 +15,8 @@ PLUGIN = os.path.expanduser(PIN['folder'])
 bad = [f for f, h in PIN['sha256'].items()
        if not os.path.exists(os.path.join(PLUGIN, f)) or hashlib.sha256(open(os.path.join(PLUGIN, f), 'rb').read()).hexdigest() != h]
 if bad:
-    raise SystemExit(f'Fabrication Toolkit in {PLUGIN} differs from Tools/production/plugin.json ({", ".join(bad)}): '
-                     'see Tools/production/README.md, "Updating the plugin"')
+    raise SystemExit(f'Fabrication Toolkit in {PLUGIN} differs from production/plugin.json ({", ".join(bad)}): '
+                     'see production/README.md, "Updating the plugin"')
 sys.path.insert(0, os.path.dirname(PLUGIN))
 import pcbnew
 board = pcbnew.LoadBoard(sys.argv[1]); pcbnew.GetBoard = lambda: board; pcbnew.LoadBoard = lambda p: board
@@ -27,4 +27,4 @@ th = t.ProcessThread(wx=None, cli=sys.argv[1], options=opts, openBrowser=False, 
 th.join()
 print('toolkit done')
 sys.stdout.flush()
-os._exit(0)   # skip pcbnew's teardown, which can crash outside the app (Tools/README.md, "Scripting a board with pcbnew")
+os._exit(0)   # skip pcbnew's teardown, which can crash outside the app (README.md, "Scripting a board with pcbnew")

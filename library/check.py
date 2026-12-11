@@ -7,7 +7,7 @@
   footprint points to is in its repo's Models/.
 - No old part-number name from mapping.json is left in a library, a board, or a model's file name.
 - Every board logo a PCB uses is in its repo's "6502 Logos" library, and no old logo name from mapping.json is left
- . The logos' shapes are checked by Tools/logos/generate.py --check.
+ . The logos' shapes are checked by logos/generate.py --check.
 """
 import os,re,sys,glob,json,hashlib,collections
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))));import common;from common import K,SCOPE,files,load,save

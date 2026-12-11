@@ -341,7 +341,7 @@ def check():
     of these tools."""
     sys.path.insert(0, os.path.dirname(H)); from cache import Cache, digest
     C = Cache('label-shapes', os.path.abspath(__file__))
-    tools = [os.path.join(H, f) for f in ('flow.py', 'labelpins.py', 'sch.py')] + [f'{K}AC6502-{r}/Tools/data/jumpers.json' for r in common.present()]
+    tools = [os.path.join(H, f) for f in ('flow.py', 'labelpins.py', 'sch.py')] + [f'{K}AC6502-{r}/Data/jumpers.json' for r in common.present()]
     bad = 0
     schs = files('Hardware/*/Rev */*.kicad_sch'); kicad.netlists(schs)   # every netlist at once, in parallel
     for sch in schs:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check every board revision against the standard. Read-only on the boards.
-Usage: audit.py [--all] [out.json]. Writes Tools/work/audit.json in each repository it checks, or out.json if named.
+Usage: audit.py [--all] [out.json]. Writes work/audit.json in each repository it checks, or out.json if named.
 Exports go to a temp folder; the KiCad files are never written."""
 import re,os,sys,json,glob,math,subprocess,tempfile,zipfile,io,shutil,collections
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))));import common;from common import K,SCOPE,files,load,save,KC,kicad
@@ -155,7 +155,7 @@ FF=(('Copper,L1','F.Cu'),('Copper,L2','B.Cu'))
 def zip_vs_pcb(zp,pcb):
     d=tempfile.mkdtemp();out={}
     try:
-        # KiCad's Gerbers and drill, made once per PCB content (forge/kicad.py); copied, as the zip's go beside them
+        # KiCad's Gerbers and drill, made once per PCB content (core/kicad.py); copied, as the zip's go beside them
         shutil.copytree(os.path.abspath(kicad.gerbers(os.path.abspath(pcb),('--layers','F.Cu,B.Cu'),drill=True,drill_args=('--excellon-separate-th',))),d,dirs_exist_ok=True)
         z=zipfile.ZipFile(zp);n={x.lower().rsplit('.',1)[-1]+('n' if 'NPTH' in x else ''):x for x in z.namelist() if not x.endswith('map.gbr')}
         for f in os.listdir(d):
@@ -181,7 +181,7 @@ def zip_vs_pcb(zp,pcb):
 rows=[]
 for repo in REPOS:
     R=BASE+repo;os.chdir(R)
-    revs=collections.defaultdict(list);_o=json.load(open('Tools/data/orders.json'));ORD=set(_o['made'])|set(_o['ordered'])|set(_o.get('made_unchecked',{}))
+    revs=collections.defaultdict(list);_o=json.load(open('Data/orders.json'));ORD=set(_o['made'])|set(_o['ordered'])|set(_o.get('made_unchecked',{}))
     for f in glob.glob('Hardware/*/Rev */*.kicad_pcb'):
         n=f.split('/');revs[n[1]].append((n[2],f))
     # every board's DRC at once, in parallel, so a cold run isn't one board after another
@@ -235,7 +235,7 @@ for repo in REPOS:
                 off=[h for h in corner if abs(h[0]-want)>0.1 or abs(h[1]-want)>0.1]
                 if off: I.append(f'holes not at {want} mm')
             def drc_run(f=f):
-                d=json.loads(kicad.drc(os.path.abspath(f),('--schematic-parity','--severity-all')))   # once per content (forge/kicad.py)
+                d=json.loads(kicad.drc(os.path.abspath(f),('--schematic-parity','--severity-all')))   # once per content (core/kicad.py)
                 return dict(parity=dict(collections.Counter(x['type'] for x in d['schematic_parity'])),unconnected=len(d['unconnected_items']),drc=dict(collections.Counter(x['type'] for x in d['violations'] if x.get('severity')=='error' and not x.get('excluded'))))
             try:
                 pdir=os.path.dirname(f);dd=CACHE.get('drc '+digest(f,sf,*sorted(glob.glob(pdir+'/*.kicad_pro')+glob.glob(pdir+'/*.kicad_dru'))),drc_run)

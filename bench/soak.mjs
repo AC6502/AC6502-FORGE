@@ -24,7 +24,7 @@
 //   node soak.mjs --summarize writecheck|step4d|bankreads|check-ram FILE    a saved log's summary
 //
 // --jobs runs only the named jobs, in the same order. --bios gives the ROM image the write check's
-// ROM sum is checked against (default Tools/work/bench/BIOS.bin): the BIOS the machine's EEPROM holds.
+// ROM sum is checked against (default work/bench/BIOS.bin): the BIOS the machine's EEPROM holds.
 // --loader-up: the loader is already waiting (a restarted runner), so go straight to its NAK.
 
 import { execFileSync } from 'node:child_process'

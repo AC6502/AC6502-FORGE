@@ -2,9 +2,9 @@
 // Builds the bench programs, so a broken one shows before the bench, not at it. The runners build
 // what they send themselves; this builds everything at once, and the two things they don't:
 //
-//   node build.mjs           every program in programs/ to Tools/work/bench/NAME.prg, and the loader cart's
-//                            images, Tools/work/bench/CartReads-1M.crt and CartReads-512K.crt
-//   node build.mjs --card    also the card builds of romreads and busmargin, Tools/work/bench/cf/ROMREADS.PRG
+//   node build.mjs           every program in programs/ to work/bench/NAME.prg, and the loader cart's
+//                            images, work/bench/CartReads-1M.crt and CartReads-512K.crt
+//   node build.mjs --card    also the card builds of romreads and busmargin, work/bench/cf/ROMREADS.PRG
 //                            and BUSMARG.PRG, which print to the screen and save their results to
 //                            the CF card (decode them with dumpdecode.mjs)
 //

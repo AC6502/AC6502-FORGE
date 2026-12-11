@@ -1,5 +1,5 @@
 """A flat part's STL, from its shape (flat.py): a plate, a top, each one 3 mm layer of acrylic, or a keyswitch jig at its own
-thickness. Needs build123d: Tools/work/venv; forge runs it there.
+thickness. Needs build123d: work/venv; forge runs it there.
 
   stl(flat, name)    the STL's bytes; name is the cut file beside it
 
@@ -40,14 +40,14 @@ def area(points, H):
 
 def stl(flat, name):
     """The STL, as bytes. A large top takes build123d about ten seconds, so it is kept by what it's made from
-    (Tools/forge/kicad.py): the shape, its name, this script and build123d's version."""
+    (core/kicad.py): the shape, its name, this script and build123d's version."""
     import base64, hashlib, json
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'forge'))
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'core'))
     import kicad
     shape = hashlib.sha1(json.dumps(flat).encode()).hexdigest()
     return base64.b64decode(kicad.kept('stl', [os.path.abspath(__file__)], (shape, name, version('build123d')),
-                                       lambda: base64.b64encode(_stl(flat, f'{name}: made by Tools/forge')).decode()))
+                                       lambda: base64.b64encode(_stl(flat, f'{name}: made by forge')).decode()))
 
 
 def _stl(flat, header):

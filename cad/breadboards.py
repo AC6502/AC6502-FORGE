@@ -25,12 +25,12 @@ Only the footprints' model lists change, as text, so the production files, the B
 run on a made revision too. Running it twice changes nothing, and --remove gives the file back byte for byte. Then
 forge make and forge check for that board (and forge measure, where the board is measured: its data stays the same).
 
-The model is made by build123d (Tools/work/venv; forge runs it there), from its data file in Models/: the body a rounded
+The model is made by build123d (work/venv; forge runs it there), from its data file in Models/: the body a rounded
 block on its tape; a hole through its top skin for every tie point, over a dark block that stands for the contacts, so
 the holes read dark; the center channel and the seams cut in; the rails' lines and the print a thin layer on top, in
 Bebas Neue. Many small holes make a large STEP, so it is gzipped (.stpZ, which KiCad reads as it reads a STEP). Its
-bytes are kept by what they're made from (Tools/forge/kicad.py), and a model made again that is the same STEP in all but
-OpenCASCADE's order is kept as it was (Tools/forge/same.py), so its bytes stay the same in every repository that has it.
+bytes are kept by what they're made from (core/kicad.py), and a model made again that is the same STEP in all but
+OpenCASCADE's order is kept as it was (core/same.py), so its bytes stay the same in every repository that has it.
 """
 import base64, glob, gzip, hashlib, json, os, re, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -232,7 +232,7 @@ def _step(d):
 def step(d):
     """The gzipped STEP's bytes, kept by what it's made from: the data, this script, the font and build123d's version."""
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept('breadboard-step', [os.path.abspath(__file__), os.path.join(HERE, 'modules.py'), FONT],
@@ -241,7 +241,7 @@ def step(d):
 
 def make(ctx):
     """forge: the breadboard's gzipped STEP beside its data, the one there kept if it's the same model."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import same
     rel = ctx.spec['outputs'][0].format(**ctx.values)
     return {rel: same.keep(ctx, rel, step(ctx.data), lambda a, b: same.step_same(gzip.decompress(a), gzip.decompress(b)))}

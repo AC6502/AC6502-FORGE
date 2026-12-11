@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A printed part's dimensioned drawing, as SVG, from its data file. The one thing this tool does.
 
-  drawing.py PART.json OUT.svg        run it with Tools/work/venv, which has build123d
+  drawing.py PART.json OUT.svg        run it with work/venv, which has build123d
 
 The part from above and from below, two sections, and every step of the data file as a numbered row. The views are
 projected and cut from the solid printed.py makes, so the drawing shows what is printed. The ordinates are the edges and
@@ -309,7 +309,7 @@ def svg(data):
     t(12, SH - 6, f"AC6502 · {data['name']} Drawing.svg", 3, fill=GRAY)
     t(SW - 12, SH - 6, '© 2026 A.C. Wright Design', 3, 'end', GRAY)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW:.2f} {SH:.2f}" width="{SW:.2f}mm" height="{SH:.2f}mm" '
-            f'font-family="Helvetica, Arial, sans-serif"><!-- Made by Tools/forge from the part\'s data file. Edit that, not this file. -->'
+            f'font-family="Helvetica, Arial, sans-serif"><!-- Made by forge from the part\'s data file. Edit that, not this file. -->'
             f'<rect width="{SW:.2f}" height="{SH:.2f}" fill="#fff"/>' + '\n'.join(o) + '</svg>\n')
 
 

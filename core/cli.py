@@ -10,12 +10,13 @@ and touches nothing else.
   forge explain NAME                                what a target is made from, what it writes, what is made after it
   forge list [NAME…]                                every target
   forge apply [EDITOR ARGS…]                        run an editor by name (none: list them)
+  forge bench [TOOL ARGS…]                          run a bench tool by name (none: list them)
 
 NAME is a part or a board as its files are named: "Cart Shell", "Corner", "ACE Board/1.1", "KIM Single-Board Plate". Or a kind,
 top-cut, or one target, "top-cut/ACE Board/1.1"; * and ? match. REPO: in front names another repository. With no NAME, make and check
-only list what is out of date and what each would cost; --changed runs that list. --all is every repository beside this one.
+only list what is out of date and what each would cost; --changed runs that list. --all is every repository beside AC6502-FORGE.
 
-The cost stop. Each run's time and memory are recorded (Tools/work/costs.json). A command expected to take over 30 s, or with a target
+The cost stop. Each run's time and memory are recorded (work/costs.json). A command expected to take over 30 s, or with a target
 that has never been timed, prints what it would run and what it costs, and stops; --go runs it. Decide first whether you need it.
 
 What each kind reads, writes and runs is data, in registry.json beside this file. A kind with "boards" reads the measured data of
@@ -34,10 +35,11 @@ import argparse, fnmatch, hashlib, importlib.util, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
 sys.path.insert(0, TOOLS)
+os.environ['FORGE_CLI'] = '1'       # common.py: this run may start outside every repository, and names them itself
 from common import ALL, K, THIS, present  # noqa: E402
 
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
-REPO_PREFIX = re.compile(r'^(ALL|' + '|'.join(ALL) + r'):(.*)$')
+REPO_PREFIX = re.compile(r'^(ALL|FORGE|' + '|'.join(ALL) + r'):(.*)$')
 VENV = os.path.join(TOOLS, 'work', 'venv', 'bin', 'python')
 
 
@@ -46,7 +48,27 @@ def registry(part='kinds'):
 
 
 def root(repo):
-    return f'{K}AC6502-{repo}'
+    return TOOLS if repo == 'FORGE' else f'{K}AC6502-{repo}'
+
+
+def local(arg):
+    """A command's argument: FORGE:path is that path in this repository, and python3 is forge's own Python."""
+    if arg == 'python3':
+        return VENV if os.path.exists(VENV) else sys.executable
+    return os.path.join(TOOLS, arg[len('FORGE:'):]) if arg.startswith('FORGE:') else arg
+
+
+def env(repo):
+    """The environment of a tool run for one repository: common.py reads FORGE_REPO."""
+    return {**{k: v for k, v in os.environ.items() if k != 'FORGE_CLI'}, 'FORGE_REPO': repo}
+
+
+def this():
+    """The repository a name with no REPO: in front is in."""
+    if not THIS:
+        raise SystemExit('forge: which repository? Run it from inside one, put REPO: in front of the name '
+                         '("COB:Backplane/1.1"), or give --repo or --all')
+    return THIS
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -97,7 +119,7 @@ def matches(pat, path):
 
 
 def where(pat, repo):
-    """(repos, path) for a pattern: this repository's, ALL:'s every repository checked out, or one named."""
+    """(repos, path) for a pattern: this repository's, ALL:'s every repository checked out, one named, or forge's own."""
     m = REPO_PREFIX.match(pat)
     if not m:
         return [repo], pat
@@ -112,7 +134,7 @@ def hits(pats, repo, values):
         only = pat.startswith('exists:')
         repos, p = where(fill(pat[len('exists:'):] if only else pat, values), repo)
         for r in repos:
-            if r in present():
+            if r == 'FORGE' or r in present():
                 out += [(r, f) for f, how in sorted(changes(r).items()) if matches(p, f) and (how != 'M' or not only)]
     return list(dict.fromkeys(out))
 
@@ -185,7 +207,7 @@ class Target:
 
     def command(self):
         v = {**self.values, 'repo': self.repo}
-        return [plain(a, v) for a in self.spec['build']]
+        return [local(plain(a, v)) for a in self.spec['build']]
 
     def makes(self):
         return 'make' in self.spec
@@ -338,7 +360,7 @@ def select(ts, pats):
     out = []
     for p in pats:
         m = REPO_PREFIX.match(p) or re.match(r'^(\*):(.*)$', p)
-        repo, rest = (m.group(1), m.group(2)) if m else (THIS, p)
+        repo, rest = (m.group(1), m.group(2)) if m else (this(), p)
         mine = [t for t in ts if repo in ('*', 'ALL', t.repo)]
         if any(fnmatch.fnmatchcase(k, rest.split('/')[0]) for k in kinds):
             got = [t for t in mine if any(fnmatch.fnmatchcase(t.id.split(':', 1)[1], q) for q in (rest, rest + '/*'))]
@@ -361,24 +383,17 @@ COSTS = os.path.join(TOOLS, 'work', 'costs.json')
 
 
 def costs():
-    out = {}
-    for r in present():
-        try:
-            for k, v in json.load(open(f'{root(r)}/Tools/work/costs.json')).items():
-                out[k] = max(out.get(k, [0, 0]), v)
-        except (OSError, ValueError):
-            pass
-    return out
+    try:
+        return json.load(open(COSTS))
+    except (OSError, ValueError):
+        return {}
 
 
 def record(did, t, seconds):
     """Keep the longest of a target's runs: a later one may find its result kept and take no time."""
     import resource
     mb = max(resource.getrusage(w).ru_maxrss for w in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)) // (1 << 20 if sys.platform == 'darwin' else 1 << 10)
-    try:
-        c = json.load(open(COSTS))
-    except (OSError, ValueError):
-        c = {}
+    c = costs()
     k = f'{did} {t if isinstance(t, str) else t.id}'
     c[k] = max(c.get(k, [0, 0]), [round(seconds, 1), mb])
     os.makedirs(os.path.dirname(COSTS), exist_ok=True)
@@ -399,8 +414,6 @@ def expect(did, name, known):
 def stop(did, names, a, why=None):
     """True when a run should stop here: it only lists, or it would be long and --go isn't given. Prints each target and its
     cost, whenever it stops or takes over 5 s."""
-    if os.environ.get('FORGE_ASKED'):
-        return False
     known = costs()
     each = [(n, expect(did, n, known)) for n in names]
     total = sum(c[0] for _, c in each if c)
@@ -443,7 +456,7 @@ _modules = {}
 
 
 def function(ref):
-    """'cad/parts.py:top_cut' → the function, its module loaded once from Tools/."""
+    """'cad/parts.py:top_cut' → the function, its module loaded once."""
     path, name = ref.split(':')
     if path not in _modules:
         f = os.path.join(TOOLS, path)
@@ -493,22 +506,19 @@ def write(t, files):
 
 
 def in_venv():
-    """The make and derive functions read and write 3D models and images: run them under Tools/work/venv's Python."""
-    if sys.prefix != sys.base_prefix:
-        return
+    """Everything that makes or checks runs under work/venv's Python, which the forge command starts with where it's
+    there; stop here where it isn't."""
     if not os.path.exists(VENV):
-        raise SystemExit('forge: making these needs Tools/work/venv: run zsh Tools/forge/setup.sh once')
-    os.environ['FORGE_ASKED'] = '1'     # its cost is already shown, or --go given
-    os.execv(VENV, [VENV, os.path.abspath(__file__)] + sys.argv[1:])
+        raise SystemExit(f'forge: this needs its Python environment: run zsh {TOOLS}/core/setup.sh once')
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # commands
 
 def scope(a):
-    if a.all:
+    if a.all or (not THIS and getattr(a, 'targets', None)):      # outside every repository, each name says which
         return present()
-    return [a.repo] if a.repo else [THIS]
+    return [this()]
 
 
 def show(t):
@@ -636,8 +646,7 @@ def cmd_make(a):
                 b = t.spec.get('make') or ' '.join(repr(x) if ' ' in x else x for x in t.command())
                 print(f'    would run: {b}')
         return 0
-    if any(t.makes() for t in todo):
-        in_venv()
+    in_venv()
     results, written = [], set()
     for t in todo:
         if not a.force and all(w == 'after' for w, _ in t.reasons if w != 'derive') and not reads(t, written):
@@ -656,7 +665,7 @@ def cmd_make(a):
                 print(f'   {type(e).__name__}: {e}', flush=True)
         else:
             before = snapshot(t.repo)
-            ok = subprocess.run(t.command(), cwd=root(t.repo)).returncode == 0
+            ok = subprocess.run(t.command(), cwd=root(t.repo), env=env(t.repo)).returncode == 0
             after = snapshot(t.repo)
             wrote = sorted(p for p in after if after[p] != before.get(p))
         if ok:
@@ -689,8 +698,8 @@ def run_check(t):
             faults = list(function(c)(Ctx(t)))
         else:
             v = {**t.values, 'repo': t.repo}
-            cmd = [t.path(x) if x.startswith(('Tools/', 'Tests/')) else x for x in (plain(x, v) for x in c)]
-            r = subprocess.run(cmd, capture_output=True, text=True, cwd=t.path(t.spec.get('cwd', '.')))
+            cmd = [t.path(x) if x.startswith('Tests/') else local(x) for x in (plain(x, v) for x in c)]
+            r = subprocess.run(cmd, capture_output=True, text=True, cwd=root(t.repo), env=env(t.repo))
             faults = [] if r.returncode == 0 else [(r.stdout + r.stderr).strip()[-600:] or f'exit {r.returncode}']
     except Exception as e:     # noqa: BLE001  a check that breaks is a fault, not a crash of the rest
         faults = [f'{type(e).__name__}: {e}']
@@ -712,8 +721,7 @@ def cmd_check(a):
     wants = {t.repo for t in chosen if 'audit' in t.spec.get('needs', [])}
     chosen += [t for t in ts if t.kind == 'audit' and t.repo in wants and t not in chosen]
     chosen = order(chosen)
-    if any(t.makes() for t in chosen):
-        in_venv()
+    in_venv()
     results = []
 
     def note(t, faults, dt):
@@ -782,7 +790,7 @@ def unmeasured(repos):
 def cmd_measure(a):
     """One board, its outline, holes and parts, into CAD/Boards/: the only command that reads a STEP."""
     m = REPO_PREFIX.match(a.board)
-    repo, name = (m.group(1), m.group(2)) if m else (THIS, a.board)
+    repo, name = (m.group(1), m.group(2)) if m else (this(), a.board)
     if '/' not in name:
         raise SystemExit('forge measure: name one board and its revision: "ACE Board/1.1"')
     b, v = name.rsplit('/', 1)
@@ -838,9 +846,24 @@ def cmd_apply(a):
         return 0
     if a.name not in ops:
         raise SystemExit(f'forge apply: no editor {a.name} (forge apply lists them)')
-    repo = a.repo or THIS
-    cmd = [x if not x.startswith('Tools/') else os.path.join(root(repo), x) for x in ops[a.name]['run']] + a.args
-    return subprocess.run(cmd, cwd=root(repo)).returncode
+    if '--all' in a.args and not THIS:
+        return subprocess.run([local(x) for x in ops[a.name]['run']] + a.args,
+                              env={k: v for k, v in os.environ.items() if k != 'FORGE_CLI'}).returncode
+    return subprocess.run([local(x) for x in ops[a.name]['run']] + a.args, cwd=root(this()), env=env(this())).returncode
+
+
+def cmd_bench(a):
+    """A bench tool by name, from the folder it's run in: forge bench run romreads --session NAME …"""
+    d = os.path.join(TOOLS, 'bench')
+    tools = {os.path.splitext(f)[0]: f for f in sorted(os.listdir(d)) if f.endswith(('.mjs', '.py'))}
+    if a.name not in tools:
+        if a.name:
+            print(f'forge bench: no tool {a.name}')
+        print('The bench tools (bench/README.md says what each does): ' + ', '.join(tools))
+        return 2 if a.name else 0
+    f = os.path.join(d, tools[a.name])
+    return subprocess.run(['node' if f.endswith('.mjs') else local('python3'), f] + a.args,
+                          env=env(THIS) if THIS else {**os.environ, 'FORGE_REPO': ''}).returncode
 
 
 def main(argv=None):
@@ -891,6 +914,10 @@ def main(argv=None):
     s.add_argument('args', nargs=argparse.REMAINDER)
     s.add_argument('--repo', choices=ALL, help='the repository to run it from')
     s.add_argument('--fetch', action='store_true', help=argparse.SUPPRESS)
+    s = sub.add_parser('bench', help='run a bench tool by name; none: list them')
+    s.add_argument('name', nargs='?')
+    s.add_argument('args', nargs=argparse.REMAINDER)
+    s.add_argument('--fetch', action='store_true', help=argparse.SUPPRESS)
     s = sub.add_parser('derive', help="propose a top's data from its board's, for review")
     common_args(s)
     go(s)
@@ -898,11 +925,15 @@ def main(argv=None):
     if old in (['build'], ['verify']):
         raise SystemExit('forge build is now forge make NAME, and forge verify is forge check NAME')
     a = p.parse_args(argv)
+    if getattr(a, 'repo', None):
+        global THIS
+        THIS = a.repo
     if a.fetch:
-        for r in present():
+        for r in (*present(), 'FORGE'):
             subprocess.run(['git', '-C', root(r), 'fetch', '-q'])
     return {'status': cmd_status, 'list': cmd_list, 'explain': cmd_explain, 'make': cmd_make,
-            'measure': cmd_measure, 'check': cmd_check, 'apply': cmd_apply, 'derive': cmd_derive}[a.cmd](a)
+            'measure': cmd_measure, 'check': cmd_check, 'apply': cmd_apply, 'derive': cmd_derive,
+            'bench': cmd_bench}[a.cmd](a)
 
 
 if __name__ == '__main__':

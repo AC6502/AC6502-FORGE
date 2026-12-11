@@ -1,10 +1,10 @@
 """The parts every build guide shares: the page style, the building blocks a guide's pages are written with, and the
-tables read from a repository's records. A guide itself is a module in Tools/data/build-notes/ (see guides.py).
+tables read from a repository's records. A guide itself is a module in Data/build-notes/ (see guides.py).
 
   page blocks   h2(n, title), step(n, title, body), boxes(*items), fig(svg, caption), warn(text), info(text),
                 table(head, rows), md(text)
-  records       jumpers(boards): the jumpers to set on these boards, from each repository's Tools/data/jumpers.json
-                labels(boards): each board's status and label, from Tools/data/orders.json through the register
+  records       jumpers(boards): the jumpers to set on these boards, from each repository's Data/jumpers.json
+                labels(boards): each board's status and label, from Data/orders.json through the register
   document      html(G, pages): the whole guide, each page with its footer
 """
 import html as _html, json, os, re, sys
@@ -123,7 +123,7 @@ def render(repo, board, rev, side='Front', width='100%', style=''):
 
 
 def _data(repo, name):
-    return json.load(open(f'{K}AC6502-{repo}/Tools/data/{name}'))
+    return json.load(open(f'{K}AC6502-{repo}/Data/{name}'))
 
 
 def jumpers(boards):
@@ -153,7 +153,7 @@ def jumper_table(boards, empty='None of these boards has a jumper to set.'):
 
 def labels(boards):
     """{(repo, board, rev): (status, label)} from each repository's BOM.md revision table, which the register writes
-    from Tools/data/orders.json."""
+    from Data/orders.json."""
     out, want = {}, {tuple(b) for b in boards}
     for repo in sorted({b[0] for b in boards}):
         p = f'{K}AC6502-{repo}/BOM.md'

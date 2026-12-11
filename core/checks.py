@@ -2,14 +2,14 @@
 returns its faults, one line each; none is a pass. forge check runs them (registry.json names each kind's check).
 
   audit(ctx)       the revision audit (revision-audit/audit.py), run for the repository: every issue it finds on a
-                   revision is a fault. It writes Tools/work/audit.json, which the README and register checks read
+                   revision is a fault. It writes work/audit.json, which the README and register checks read
   plan_refs(ctx)   no tracked text cites the owner's plans (KICAD.md, CAD.md, PLAN.md, TOOLING.md, BENCH.md,
                    CONSISTENCY.md, the working folder 6502-WORKING, or an item number such as K33), which live outside
                    the repositories: but Hardware/ (KiCad's files; a made revision's are as made) and Bench/ (the bench
                    record, kept as written); a repository's own PLAN.md (AC6502-VCS's, the Flash Cart contract) may be
                    cited
   guide_lines(ctx) every computer has a build guide for each revision line, rev10.py and rev11.py in
-                   Tools/data/build-notes/, even one with no hand work (owner)
+                   Data/build-notes/, even one with no hand work (owner)
   revision(ctx)    one board revision's derived files against its PCB: bom.csv, positions.csv, a socket under every
                    DIP chip of a revision not yet made, the production zip of a revision drawn but not ordered, the
                    STEP model (every part with a 3D model in it, every model path leading somewhere), the schematic
@@ -25,17 +25,14 @@ for p in (TOOLS, os.path.join(TOOLS, 'bom'), os.path.join(TOOLS, 'board-images')
 
 
 def audit(ctx):
-    r = subprocess.run(['python3', ctx.path('Tools/revision-audit/audit.py')], capture_output=True, text=True,
-                       cwd=ctx.path('Tools/revision-audit'))
-    if r.returncode not in (0, 1):
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, 'revision-audit', 'audit.py')], capture_output=True, text=True, cwd=ctx.root)
+    if r.returncode:
         return [f'audit.py failed: {r.stderr.strip()[-300:]}']
-    p = ctx.path('Tools/work/audit.json')
-    found = json.load(open(p)) if os.path.exists(p) else []
+    found = json.load(open(os.path.join(TOOLS, 'work', 'audit', f'{ctx.repo}.json')))
     return [f"{a['board']} {a['rev']}: {a['issues']}" for a in found if a.get('repo') == ctx.repo and a.get('issues')]
 
 
 _PLAN = re.compile(r'\b(?:KICAD|CAD|PLAN|TOOLING|BENCH|CONSISTENCY)\.md\b|\b6502-WORKING\b|(?<![\w-])K\d{1,2}[a-z]?(?![\w-])')
-_DEFINES = ('Tools/common.py', 'Tools/forge/checks.py')   # where the guard itself names what it looks for
 _TEXT = ('.md', '.py', '.json', '.mjs', '.js', '.sh', '.txt', '.html', '.c', '.h', '.ino', '.cpp', '.asm', '.inc', '.s', '.yml')
 
 
@@ -46,7 +43,7 @@ def plan_refs(ctx):
     allow = set(ctx.spec.get('allow', {}))
     out = []
     for f in files:
-        if not f.endswith(_TEXT) or f.startswith(('Hardware/', 'Bench/')) or f in _DEFINES or f in allow \
+        if not f.endswith(_TEXT) or f.startswith(('Hardware/', 'Bench/')) or f in allow \
                 or not os.path.isfile(ctx.path(f)):
             continue
         for i, line in enumerate(open(ctx.path(f), errors='replace')):
@@ -60,9 +57,9 @@ def plan_refs(ctx):
 
 
 def guide_lines(ctx):
-    d = ctx.path('Tools/data/build-notes')
+    d = ctx.path('Data/build-notes')
     have = set(os.listdir(d)) if os.path.isdir(d) else set()
-    return [f'no Tools/data/build-notes/{n}: every computer has a guide for each revision line'
+    return [f'no Data/build-notes/{n}: every computer has a guide for each revision line'
             for n in ('rev10.py', 'rev11.py') if n not in have]
 
 
@@ -166,7 +163,7 @@ def revision(ctx):
 
 
 def scope(ctx):
-    """Each edit in forge/scope.json that is in this repository, made in memory: forge must mark exactly what it lists."""
+    """Each edit in core/scope.json that is in this repository, made in memory: forge must mark exactly what it lists."""
     import fnmatch, json, os, sys
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, here)
@@ -177,8 +174,9 @@ def scope(ctx):
         if e['repo'] != ctx.repo:
             continue
         cli._changed.clear()
-        cli._changed.update({r: {} for r in cli.present()})
-        cli._changed[ctx.repo][e['edit']] = 'M'
+        cli._changed.update({r: {} for r in (*cli.present(), 'FORGE')})
+        where, _, edit = e['edit'].rpartition(':')
+        cli._changed[where or ctx.repo][edit] = 'M'
         ts = cli.assess(cli.targets([ctx.repo]))
         for what, why, reasons in (('marks', 'make', ('data', 'code', 'after')), ('derive', 'derive', ('derive',))):
             got = {t.id.split(':', 1)[1] for t in ts if t.buildable() and any(w in reasons for w, _ in t.reasons)}
@@ -203,7 +201,7 @@ def loaded(ctx):
             't = [t for t in cli.targets([%r]) if t.id == want][0]\n'
             'cli.produce(t)\n'
             'T = cli.TOOLS + os.sep\n'
-            'print(json.dumps(sorted({"Tools/" + m.__file__[len(T):] for m in sys.modules.values() if getattr(m, "__file__", None) and '
+            'print(json.dumps(sorted({"FORGE:" + m.__file__[len(T):] for m in sys.modules.values() if getattr(m, "__file__", None) and '
             'm.__file__.startswith(T) and "/work/" not in m.__file__})))')
     sys.path.insert(0, here)
     import cli, json
@@ -216,8 +214,8 @@ def loaded(ctx):
         if r.returncode:
             out.append(f'{t.id}: {r.stderr.strip()[-300:]}')
             continue
-        skip = {'Tools/forge/cli.py', 'Tools/forge/forge', 'Tools/forge/kicad.py', 'Tools/common.py'}
-        miss = sorted((set(json.loads(r.stdout.splitlines()[-1])) | {'Tools/' + t.spec['make'].split(':')[0]}) - set(t.spec['code']) - skip)
+        skip = {'FORGE:core/cli.py', 'FORGE:forge', 'FORGE:core/kicad.py', 'FORGE:common.py'}
+        miss = sorted((set(json.loads(r.stdout.splitlines()[-1])) | {'FORGE:' + t.spec['make'].split(':')[0]}) - set(t.spec['code']) - skip)
         if miss:
             out.append(f"registry.json: {t.kind} also loads {', '.join(miss)}, which its code doesn't list")
     return out

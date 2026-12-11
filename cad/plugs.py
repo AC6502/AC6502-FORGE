@@ -28,13 +28,13 @@ Only the footprints' model lists change, as text, so the production files, the B
 run on a made revision too. Running it twice changes nothing, and --remove gives the file back byte for byte. Then
 forge make and forge check for that board (and forge measure, where the board is measured).
 
-The model is made by build123d (Tools/work/venv; forge runs it there), from its data file in Models/: each row's
+The model is made by build123d (work/venv; forge runs it there), from its data file in Models/: each row's
 plastic strip a block under the board, a little below it, held off by each pin's shoulder; each pin's collar let into
 the strip's underside, its round head below that, its end rounded, or cut flat where the data gives it no rounding
 (clipped); and its thinner round tail up through the board, its end rounded, or cut flush with the board's top where the
 data says the pins are trimmed. With the data's side "above", all of it mirrored in the board's middle. Its
-bytes are kept by what they're made from (Tools/forge/kicad.py), and a model made again that is the same STEP in all but
-OpenCASCADE's order is kept as it was (Tools/forge/same.py), so its bytes stay the same in every repository that has it.
+bytes are kept by what they're made from (core/kicad.py), and a model made again that is the same STEP in all but
+OpenCASCADE's order is kept as it was (core/same.py), so its bytes stay the same in every repository that has it.
 """
 import base64, glob, hashlib, json, os, re, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -119,7 +119,7 @@ def _step(d):
 def step(d):
     """The STEP's bytes, kept by what it's made from: the data, this script and build123d's version."""
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept('plug-step', [os.path.abspath(__file__)], (data, version('build123d')),
@@ -128,7 +128,7 @@ def step(d):
 
 def make(ctx):
     """forge: the pins' STEP beside their data, the one there kept if it's the same model."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import same
     rel = ctx.spec['outputs'][0].format(**ctx.values)
     return {rel: same.keep(ctx, rel, step(ctx.data), same.step_same)}

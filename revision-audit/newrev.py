@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw a silk/value revision: newrev.py REPO "Board" OLD NEW 'REF=Value;REF=Value' ['REF=catalog id;...']
 Copies the tracked files, sets rev and date in both title blocks and the silk copyright line, sets each Value by
-reference in the schematic and PCB, adds REPO|Board|NEW to drawn in Tools/data/orders.json, and copies the Tools/data/assignment.json entries. Add the
+reference in the schematic and PCB, adds REPO|Board|NEW to drawn in Data/orders.json, and copies the Data/assignment.json entries. Add the
 revision's label to labels in orders.json by hand."""
 import os, re, sys, json, shutil, subprocess, collections
 repo, board, old, new = sys.argv[1:5]

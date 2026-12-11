@@ -183,7 +183,7 @@ def _export(shape, color, label):
 
 def _kept(kind, what, fn):
     from importlib.metadata import version
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import kicad
     data = hashlib.sha1(json.dumps([M, what], sort_keys=True).encode()).hexdigest()
     return base64.b64decode(kicad.kept(kind, [os.path.abspath(__file__), keycaps.__file__, keycaps.FONT], (data, version('build123d')),
@@ -256,7 +256,7 @@ def needed(repo):
 
 def make(ctx):
     """forge: every cap and legend model the sheets' boards use, in Models/; one no board uses any more is removed."""
-    sys.path.insert(0, os.path.join(TOOLS, 'forge'))
+    sys.path.insert(0, os.path.join(TOOLS, 'core'))
     import glob, same
     want = needed(ctx.repo)
     out = {}

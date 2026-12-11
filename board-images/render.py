@@ -79,7 +79,7 @@ def _strip(t,first=0):
     return t
 def models(t,keep=()):
     """The PCB with 3D models only on the footprints whose references are in keep, and on each only its first, the
-    part's own: a model after it was added for the board in use (Tools/cad: a card in its socket), which the factory
+    part's own: a model after it was added for the board in use (cad: a card in its socket), which the factory
     doesn't fit. With no keep, none at all."""
     for s,e,r in reversed(footprints(t)):
         t=t[:s]+_strip(t[s:e],1 if r in keep else 0)+t[e:]
@@ -104,7 +104,7 @@ def one(repo,board,rev,out):
         p=f'{h}/{board}.kicad_pcb';t=with_stackup(open(p,encoding='utf8',errors='surrogateescape',newline='').read())
         dest=out;os.makedirs(dest,exist_ok=True);boxes={}
         def raw(side,text):
-            # KiCad's render, made once per content of the PCB as staged here (forge/kicad.py)
+            # KiCad's render, made once per content of the PCB as staged here (core/kicad.py)
             open(p,'w',encoding='utf8',errors='surrogateescape',newline='').write(text)
             try: return Image.open(kicad.render(p,('--side',side,'--width',str(RENDER[0]),'--height',str(RENDER[1]),'--quality','basic','--background','transparent','--use-board-stackup-colors','--zoom','1.0'),like=visible(text))).convert('RGBA')
             except RuntimeError as e: raise SystemExit(f'{board} {rev} {side}: {e}')
@@ -121,8 +121,8 @@ def one(repo,board,rev,out):
     finally: shutil.rmtree(d,ignore_errors=True)
 def visible(t):
     """What an image shows: the PCB without UUIDs, supplier fields, the placement's rotation offset (hidden, like them;
-    Tools/production/rotations.json; taken out with its line, so a board's stamp is the same with it or without it), the
+    production/rotations.json; taken out with its line, so a board's stamp is the same with it or without it), the
     title block (drawing-sheet text, which no render shows) and the plot output folder: KiCad's render is kept by
-    this, so a PCB changed only where no render shows reuses it (forge/kicad.py)."""
+    this, so a PCB changed only where no render shows reuses it (core/kicad.py)."""
     import hashlib
     return hashlib.sha1(re.sub(r'\(uuid "[^"]*"\)|\(outputdirectory "[^"]*"\)|\(property "(?:Digikey|Mouser|Jameco|LCSC|Other)"[\s\S]*?\n\t\t\)|\n\t\t\(property "FT Rotation Offset"[\s\S]*?\n\t\t\)|\n\t\(title_block\n[\s\S]*?\n\t\)','',t).encode()).hexdigest()
