@@ -1,5 +1,5 @@
 {
- "why": "The cartridge label symbols that a label program draws with, and that the DOCS show: all of them, with Symbols.json, the list of what there is. forge makes the originals, in AC6502-VCS (cart-symbols): change Symbols.json there, then copy them.",
+ "why": "The cartridge label symbols that a label program draws with, and that the DOCS show: all of them, with Symbols.json, the list of what there is. forge makes the originals, in AC6502-VCS (cart-symbols): change Symbols.json there, then copy them. The A.C. Wright Design logo on the labels is here too: neither copy of it is the original, so a change is made in both.",
  "same": [
   [
    "VCS:CAD/Parts/Cart Shell/Symbols/",
@@ -25,6 +25,10 @@
   [
    "VCS:CAD/Parts/Cart Shell/Symbols/SID outline.svg",
    "WIZARDSLAB:labels/art/SID outline.svg"
+  ],
+  [
+   "ASM:BankedDemo/labels/art/acwd-logo.svg",
+   "WIZARDSLAB:labels/art/acwd-logo.svg"
   ]
  ]
 }
