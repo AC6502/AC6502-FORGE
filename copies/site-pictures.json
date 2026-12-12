@@ -1,0 +1,45 @@
+{
+ "why": "ac6502.org's pictures of the machines that the new DOCS site shows too: the three-quarter renders and the drawings of what plugs in. AC6502-WWW's tools make them: remake them there, then copy them.",
+ "same": [
+  [
+   "WWW:site/public/img/builds/ace-render-1280.webp",
+   "DOCS:site/public/images/renders/ace-render-1280.webp"
+  ],
+  [
+   "WWW:site/public/img/ports/ace.svg",
+   "DOCS:site/public/images/ports/ace.svg"
+  ],
+  [
+   "WWW:site/public/img/builds/cob-render-1280.webp",
+   "DOCS:site/public/images/renders/cob-render-1280.webp"
+  ],
+  [
+   "WWW:site/public/img/ports/cob.svg",
+   "DOCS:site/public/images/ports/cob.svg"
+  ],
+  [
+   "WWW:site/public/img/builds/dev-render-1280.webp",
+   "DOCS:site/public/images/renders/dev-render-1280.webp"
+  ],
+  [
+   "WWW:site/public/img/ports/dev.svg",
+   "DOCS:site/public/images/ports/dev.svg"
+  ],
+  [
+   "WWW:site/public/img/builds/kim-render-1280.webp",
+   "DOCS:site/public/images/renders/kim-render-1280.webp"
+  ],
+  [
+   "WWW:site/public/img/ports/kim.svg",
+   "DOCS:site/public/images/ports/kim.svg"
+  ],
+  [
+   "WWW:site/public/img/builds/vcs-render-1280.webp",
+   "DOCS:site/public/images/renders/vcs-render-1280.webp"
+  ],
+  [
+   "WWW:site/public/img/ports/vcs.svg",
+   "DOCS:site/public/images/ports/vcs.svg"
+  ]
+ ]
+}
