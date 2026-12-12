@@ -57,8 +57,7 @@ and says what it would cost.
 - **[bench/README.md](bench/README.md):** `forge bench`, the test programs for a machine on the bench, and their log.
 - **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md):** changing forge itself.
 
-AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org) and
-[the family in the docs](https://docs.ac6502.org/family/).
+AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org).
 
 ## Author
 
