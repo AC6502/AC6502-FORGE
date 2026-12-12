@@ -1367,9 +1367,10 @@
    "check": "core/checks.py:loaded"
   },
   "copies": {
-   "about": "Files kept the same in more than one repository, one set a file in copies/ (copies/copies.py).",
+   "about": "Files kept the same in more than one repository, one set a file in copies/, or in Data/copies/ of any repository beside this one (copies/copies.py).",
    "repo": "FORGE",
    "each": "copies/{set}.json",
+   "beside": "Data/copies/{set}.json",
    "code": [
     "FORGE:copies/copies.py"
    ],

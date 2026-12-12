@@ -2,20 +2,50 @@
 instead of sharing a library. Nothing in a build notices a stale one: a drifted linker config makes a cartridge that
 links, boots and reads the wrong bank.
 
-Each JSON file here is one set (forge check copies, or "copies/includes"):
+Each JSON file here is one set (forge check copies, or "copies/includes"). Any repository beside this one can keep sets of
+its own, in Data/copies/, in the same form; forge check copies reads those too, and "REPO:copies" is one repository's alone.
 
   why    what they are, and which one to change when one is made from another
   same   groups of files, each "REPO:path"; every file of a group must be the same, byte for byte. A path ending in /
          is a folder, whose files must all match. A group may be {"files": […], "above": TEXT}: the files match down to the line
          that starts with TEXT, which one of them has, and each goes its own way below it
 
-A repository that isn't checked out beside this one is skipped, and the check says so."""
+A repository that isn't checked out beside this one is skipped, and the check says so. A set that isn't written this way
+fails: a group forge can't read is a group nothing compares."""
 import os
+import re
+
+FILE = re.compile(r'[A-Z][A-Z0-9]*:.+')
+
+
+def _group(g):
+    """(files, above) of one group."""
+    return (g.get('files'), g.get('above')) if isinstance(g, dict) else (g, None)
 
 
 def files(data):
-    """Every "REPO:path" a set names."""
-    return [f for g in data.get('same', []) for f in (g['files'] if isinstance(g, dict) else g)]
+    """Every "REPO:path" a set names, whatever else is wrong with it."""
+    same = data.get('same')
+    names = [_group(g)[0] for g in (same if isinstance(same, list) else [])]
+    return [f for ns in names if isinstance(ns, list) for f in ns if isinstance(f, str) and FILE.fullmatch(f)]
+
+
+def malformed(data):
+    """What is wrong with how a set is written, one line each."""
+    out = [f'"{k}" isn\'t a key of a set: why and same are' for k in data if k not in ('why', 'same')]
+    if not isinstance(data.get('why'), str):
+        out.append('"why" must say what the files are')
+    if not isinstance(data.get('same'), list) or not data['same']:
+        return out + ['"same" must list the groups of files to compare']
+    for i, g in enumerate(data['same'], 1):
+        names, above = _group(g)
+        if isinstance(g, dict) and (set(g) != {'files', 'above'} or not isinstance(above, str) or not above):
+            out.append(f'group {i} must have "files" and "above", a line\'s text, and nothing else')
+        if not isinstance(names, list) or len({str(f) for f in names}) < 2:
+            out.append(f'group {i} must name two files or more')
+            continue
+        out += [f'group {i}: {f!r} isn\'t "REPO:path"' for f in names if not (isinstance(f, str) and FILE.fullmatch(f))]
+    return out
 
 
 def _read(root, f):
@@ -29,9 +59,13 @@ def _read(root, f):
 
 def check(ctx):
     from cli import root
+    bad = malformed(ctx.data)
+    if bad:
+        return [f'{ctx.data_path}: {b}' for b in bad]
     out, away = [], set()
     for g in ctx.data['same']:
-        names, above = (g['files'], g['above'].encode()) if isinstance(g, dict) else (g, None)
+        names, above = _group(g)
+        above = above and above.encode()
         here = []
         for f in names:
             repo = f.split(':', 1)[0]

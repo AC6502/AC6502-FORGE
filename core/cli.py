@@ -30,7 +30,7 @@ the boards its own data file names. Staleness is a git diff against origin/main,
 A target made since its inputs changed isn't stale: its outputs are newer than every changed input, as make tells.
 --json gives every answer as data; --fetch runs git fetch first.
 """
-import argparse, fnmatch, hashlib, importlib.util, json, os, re, subprocess, sys, time
+import argparse, fnmatch, glob, hashlib, importlib.util, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -80,6 +80,14 @@ def this():
 def everywhere():
     """Every repository with targets: the KiCad repositories here, and forge's own."""
     return (*present(), 'FORGE')
+
+
+def beside(pat):
+    """Every other repository beside this one, by its short name, that has the folder a pattern of files is in."""
+    names = sorted(os.path.basename(d) for d in glob.glob(f'{K}AC6502-*') + [f'{K}WIZARDSLAB'])
+    names = [n.removeprefix('AC6502-') for n in names]
+    return [n for n in names if re.fullmatch('[A-Z][A-Z0-9]*', n) and n != 'FORGE'
+            and os.path.isdir(os.path.join(root(n), os.path.dirname(pat)))]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -154,8 +162,9 @@ def hits(pats, repo, values):
 # targets
 
 class Target:
-    def __init__(self, repo, kind, spec, values, each):
+    def __init__(self, repo, kind, spec, values, each, of=None):
         self.repo, self.kind, self.spec, self.values, self.each = repo, kind, spec, values, each
+        self.of = of or repo        # whose targets it is one of: forge's, for a list of copies another repository keeps
         names = PLACEHOLDER.findall(each or '')
         inst = '/'.join(values[n] for n in dict.fromkeys(names))
         self.id = f'{repo}:{kind}' + (f'/{inst}' if inst else '')
@@ -175,13 +184,29 @@ class Target:
         """The target's own data file, parsed; {} for a kind that has none."""
         if self._data is None:
             p = self.data_path
-            self._data = json.load(open(self.path(p))) if p and os.path.exists(self.path(p)) else {}
+            if not (p and os.path.exists(self.path(p))):
+                self._data = {}
+                return self._data
+            try:
+                d = json.load(open(self.path(p)))
+            except ValueError as e:
+                raise ValueError(f'{p} is not valid JSON: {e}') from None
+            if not isinstance(d, dict):
+                raise ValueError(f'{p} must be a JSON object, in {{ }}')
+            self._data = d
         return self._data
 
     def inputs(self):
         own = [self.data_path] if self.data_path else []
-        same = [f for g in self.data.get('same', []) for f in (g['files'] if isinstance(g, dict) else g)]     # copies/*.json
-        return own + self.spec.get('inputs', []) + self.data.get('inputs', []) + same + self.board_files()
+        try:
+            data = self.data
+        except ValueError:      # its own make or check says what is wrong with it, and stops no other target's
+            return own + self.spec.get('inputs', [])
+        same = function('copies/copies.py:files')(data) if 'same' in data else []       # a list of copies
+        return own + self.spec.get('inputs', []) + data.get('inputs', []) + same + self.board_files()
+
+    def within(self, repos):
+        return self.repo in repos or self.of in repos
 
     def board_files(self):
         """The measured data of the boards the target's data names, for a kind whose registry entry says which of it
@@ -276,12 +301,15 @@ def targets(repos):
             if not eaches:
                 out.append(Target(repo, kind, spec, {}, None))
                 continue
-            for each in ([eaches] if isinstance(eaches, str) else eaches):
+            places = [(repo, each) for each in ([eaches] if isinstance(eaches, str) else eaches)]
+            if spec.get('beside'):
+                places += [(r, spec['beside']) for r in beside(spec['beside'])]
+            for at, each in places:
                 rx = each_regex(each)
-                for f in repo_files(repo):
+                for f in repo_files(at):
                     m = rx.match(f)
                     if m:
-                        t = Target(repo, kind, spec, m.groupdict(), each)
+                        t = Target(at, kind, spec, m.groupdict(), each, repo)
                         if spec.get('data_kind') and t.data.get('kind') != spec['data_kind']:
                             continue
                         out.append(t)
@@ -375,7 +403,7 @@ def select(ts, pats):
     for p in pats:
         m = REPO_PREFIX.match(p) or re.match(r'^(\*):(.*)$', p)
         repo, rest = (m.group(1), m.group(2)) if m else (this(), p)
-        mine = [t for t in ts if repo in ('*', 'ALL', t.repo)]
+        mine = [t for t in ts if repo in ('*', 'ALL') or t.within([repo])]
         if any(fnmatch.fnmatchcase(k, rest.split('/')[0]) for k in kinds):
             got = [t for t in mine if any(fnmatch.fnmatchcase(t.id.split(':', 1)[1], q) for q in (rest, rest + '/*'))]
         else:       # a name: its folders, anywhere in the target's own
@@ -725,7 +753,7 @@ def cmd_check(a):
     compared with its files; every other kind's check run, the audit first, the commands four at a time."""
     import concurrent.futures
     ts = assess(targets(everywhere()))
-    chosen = select([t for t in ts if (t.repo in scope(a) or a.targets) and t.checkable()], a.targets)
+    chosen = select([t for t in ts if (a.targets or t.within(scope(a))) and t.checkable()], a.targets)
     if not a.targets and not a.every:
         chosen = [t for t in chosen if due(t)]
     if chosen and stop('check', [t.id for t in order(chosen)], a, None if a.targets or a.changed or a.every else

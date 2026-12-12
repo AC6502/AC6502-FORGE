@@ -69,6 +69,11 @@ The checks between repositories are forge's own targets: `copies` (files kept th
 `bios-include` (the 6502 includes against a BIOS build). Run them from AC6502-FORGE or any repository that isn't a KiCad one, or as
 `FORGE:copies`; `--all` includes them.
 
+`copies` reads forge's own lists, in [copies/](../copies), and any list a repository beside forge keeps in its `Data/copies/`. A
+list says which files must be the same, as `REPO:path`. From a KiCad repository, plain `copies` is that repository's own lists, and
+`REPO:copies` is one repository's from anywhere. A repository that isn't beside forge isn't compared, and the check says so. A list
+that can't be read is a fault, and the other checks still run.
+
 `forge-scope` is the check on `forge` itself. `scope.json` lists edits and exactly what each may mark (the Cart Shell's data, a part moved
 on the ACE Board, a plate's data). It fails if an edit marks more or less, or if a target's listed tooling isn't what it loads.
 
@@ -94,7 +99,7 @@ Two tools only report, and run on their own: `revision-audit/gproof.py` compares
 
 `registry.json`, beside this file, says for each kind of target what it reads (`inputs`), which of its boards' measured data it reads
 (`boards`), what it writes (`outputs`), which tooling makes it (`code`), which kinds it needs first (`needs`), how it's made (`make` or `build`) and how
-it's checked (`check`). Its `apply` section names the editors. It's
+it's checked (`check`). A kind with `beside` also has targets in any other repository here that has files of that name. Its `apply` section names the editors. It's
 data: edit it, not `cli.py`, to change what forge knows. A path is the target's own repository's; `ALL:path` is that path in every
 repository, `REPO:path` one repository's, `FORGE:path` one here, where the tooling and the family's standards are; a path ending in `/` is everything under it, and `*` matches across folders.
 `exists:path` counts only a file added or deleted, for a kind that reads which files there are but not what's in them.

@@ -18,7 +18,7 @@ What each folder of AC6502-FORGE does, the records each KiCad repository keeps, 
 | `board-images/` | Renders the board images in `CAD/Images/`, for `forge make`. |
 | `cad/` | The CAD parts and their drawings: each plate and each top from its own data file beside it, the jigs, the enclosure bases and the keycap sheets, made by `forge` and checked against the PCBs. `forge derive` proposes a top's shape from its board by the rules in `cad/tops.py`. The family's standards for plates and tops are in its README. `chips.py` puts each socketed chip into its socket in a board's 3D models, by the one rule in `chips.json` (a socket's size gives its chip, KiCad's plain chip seated on the socket's top; a module's socket is left for the module's own model), so the images, the STEP and the measured data show the board as built; `forge apply chips` runs it. |
 | `consistency/` | `table.py --all` prints every board's newest revision against the family's rules. |
-| `copies/` | The files kept the same in more than one repository, one set a JSON file: the 6502 includes, the Flash Cart's linker configs, the parts the two emulators share, the stylesheet and the pictures the two sites share, and the bench programs' files. `forge check copies` compares them. |
+| `copies/` | The files kept the same in more than one repository, one set a JSON file: the 6502 includes, the Flash Cart's linker configs, the parts the two emulators share, the stylesheet and the pictures the two sites share, and the bench programs' files. `forge check copies` compares them, and the files any other repository lists in its own `Data/copies/`. |
 | `bios-include/` | Checks `6502.inc` and `6502-VDP.inc` against a build of the BIOS release each describes, and `6502-VDP.inc` against AC6502-PICOVDP's `SPEC.md`. When a BIOS release changes the Kernal, name its tag in the JSON file here. |
 | `firmware/` | `twins.json` lists the firmware kept as copies in more than one repository, such as the Storage Card Pro's SCP Controller (AC6502-COB) and the ACE SD Adapter's ASDA Controller (AC6502-ACE). `twins.py` fails if a copy differs from its twin anywhere but the files it may differ in, or if a tracked `.uf2` wasn't built from the sources beside it. |
 | `measure/` | Measures one board, from its PCB and its STEP, into `CAD/Boards/`: the data every CAD part is made from. `forge measure` runs it. |
@@ -43,6 +43,11 @@ Each KiCad repository keeps its own records in its `Data/` folder:
 | `cardedge.json` | Newest revisions that don't meet the card edge standard yet, and the item that fixes each. Only in the repositories with cards or carts. |
 | `logos.json` | Newest revisions not yet made whose logo isn't in its place yet, with the item that moves each (`pending`), and the boards the owner ruled keep their logo where it is, with the reason (`exceptions`). |
 | `build-notes/` | The repository's build guides: `rev10.py` and `rev11.py`, the pages of each revision line's guide, with any helpers named `_<computer>_*.py`, and `built.json`, the digest each guide was last built from. |
+
+Any repository beside forge, KiCad or not, can also keep `Data/copies/`: its own lists of files kept the same as another
+repository's. Each is a JSON file in the same form as those in forge's `copies/`, which
+[copies.py](../copies/copies.py) describes, and `forge check copies` reads them all. A file copied between the family's
+public repositories goes in forge's lists; a repository's own list is for copies that only matter to it.
 
 A change to one board's records is a commit to that board's repository only. `work/`, in AC6502-FORGE, holds generated
 files, such as the audit and the cache, and git ignores it.
