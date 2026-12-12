@@ -6,7 +6,8 @@
    "CRT:6502.inc",
    "PRG:6502.inc",
    "BIN:6502.inc",
-   "C:6502.inc"
+   "C:6502.inc",
+   "DOCS:samples/lib/6502.inc"
   ],
   [
    "ASM:6502-VDP.inc",

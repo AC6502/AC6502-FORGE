@@ -48,6 +48,18 @@
   [
    "WWW:site/data/generated/tours.json",
    "DOCS:site/data/tours.json"
+  ],
+  [
+   "WWW:site/public/img/carts/rom-cart-900.webp",
+   "DOCS:site/public/images/carts/rom-cart-900.webp"
+  ],
+  [
+   "WWW:site/public/img/carts/flash-cart-900.webp",
+   "DOCS:site/public/images/carts/flash-cart-900.webp"
+  ],
+  [
+   "WWW:site/public/img/carts/cart-shell-900.webp",
+   "DOCS:site/public/images/carts/cart-shell-900.webp"
   ]
  ]
 }
