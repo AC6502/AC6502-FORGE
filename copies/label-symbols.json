@@ -1,6 +1,10 @@
 {
- "why": "The cartridge label symbols that a label program draws with. forge makes the originals, in AC6502-VCS (cart-symbols): change Symbols.json there, then copy them.",
+ "why": "The cartridge label symbols that a label program draws with, and that the DOCS show: all of them, with Symbols.json, the list of what there is. forge makes the originals, in AC6502-VCS (cart-symbols): change Symbols.json there, then copy them.",
  "same": [
+  [
+   "VCS:CAD/Parts/Cart Shell/Symbols/",
+   "DOCS:site/app/assets/symbols/"
+  ],
   [
    "VCS:CAD/Parts/Cart Shell/Symbols/JOY or KEY outline.svg",
    "ASM:BankedDemo/labels/art/JOY or KEY outline.svg"
