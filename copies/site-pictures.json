@@ -1,5 +1,5 @@
 {
- "why": "ac6502.org's pictures of the machines that the new DOCS site shows too: the three-quarter renders and the drawings of what plugs in. AC6502-WWW's tools make them: remake them there, then copy them.",
+ "why": "ac6502.org's pictures of the machines that the new DOCS site shows too: the three-quarter renders, the drawings of what plugs in, and the tour's pictures with its points. AC6502-WWW's tools make them: remake them there, then copy them.",
  "same": [
   [
    "WWW:site/public/img/builds/ace-render-1280.webp",
@@ -40,6 +40,14 @@
   [
    "WWW:site/public/img/ports/vcs.svg",
    "DOCS:site/public/images/ports/vcs.svg"
+  ],
+  [
+   "WWW:site/public/img/tour/",
+   "DOCS:site/public/images/tour/"
+  ],
+  [
+   "WWW:site/data/generated/tours.json",
+   "DOCS:site/data/tours.json"
   ]
  ]
 }
