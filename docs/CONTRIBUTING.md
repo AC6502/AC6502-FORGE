@@ -22,7 +22,7 @@ Everything in [Set it up](../README.md#set-it-up). For a change that reaches eve
 ## Checks
 
 - **`forge check --changed --all`** reports 0 faults.
-- **`forge check forge-scope --all`** and **`forge check forge-code --all`**, after a change to `core/` or to what a CAD
+- **`forge check '*:forge-scope'`** and **`forge check '*:forge-code'`**, after a change to `core/` or to what a CAD
   script imports. The first makes each edit in [core/scope.json](../core/scope.json) and fails if forge marks more or
   less than it lists. The second fails if a script isn't in the registry's `code` for a kind that loads it.
 
