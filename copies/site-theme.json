@@ -1,0 +1,9 @@
+{
+ "why": "The stylesheet ac6502.org and the new DOCS site share: the fonts, the headings, the buttons. Change AC6502-WWW's, then copy it.",
+ "same": [
+  [
+   "WWW:site/app/assets/css/main.css",
+   "DOCS:site/app/assets/css/theme.css"
+  ]
+ ]
+}
