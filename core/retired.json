@@ -15,6 +15,16 @@
    "old": "\\bcheck-include\\.py\\b",
    "now": "forge check bios-include",
    "since": "2026-12-11"
+  },
+  {
+   "old": "\\bverify\\.yml\\b",
+   "now": "npm run verify in AC6502-DOCS, before a push",
+   "since": "2026-12-12"
+  },
+  {
+   "old": "\\bnpm run verify -- ",
+   "now": "npm run samples -- (AC6502-DOCS)",
+   "since": "2026-12-12"
   }
  ],
  "exceptions": {}
