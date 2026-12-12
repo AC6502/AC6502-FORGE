@@ -1451,7 +1451,7 @@
   "mouser_stock": null,
   "lcsc": null,
   "other": null,
-  "note": "Hitachi HM62256LP-70, out of production: buy it from Jameco. The parts lists order it from 2026-11-28, in place of the Alliance AS6C62256 they ordered before. The Alliance has misread on the family's machines, now and then returning a byte with one bit wrong, so that programs crash or misbehave; the Hitachi hasn't, in testing on the ACE and the KIM.",
+  "note": "Hitachi HM62256LP-70, out of production: buy it from Jameco. The parts lists order it from 2026-11-28, in place of the Alliance AS6C62256 they ordered before. The Alliance has misread on the family's machines when run hard by our bench test programs, now and then returning a byte with one bit wrong. BASIC, games and everyday use have shown no sign of it. The Hitachi hasn't misread, in testing on the ACE and the KIM.",
   "review": null,
   "jameco": "82472"
  },
