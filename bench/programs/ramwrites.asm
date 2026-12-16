@@ -21,6 +21,11 @@
 ;
 ; Build with --asm-define FAKE=1 for the emulator check: pattern 2's first read at $5A5A
 ; has D5 set (a read fault), and pattern 3 stores $AA EOR $04 at $3333 (a stored fault).
+;
+; Build with --asm-define NOIRQ=1 to run with interrupts off (2026-12-16): `php` and `sei`
+; first, `plp` before the return, so no interrupt handler runs while the program does, and
+; SerialChrout, which restores P, leaves them off. `php` and `sei` come before the loops,
+; so every address in the loops is two higher than in the normal build.
 
 .setcpu "65C02"
 .include "machine.inc"
@@ -49,6 +54,10 @@ RECSIZE     = 6
 
 CodeStart:
 Start:
+.ifdef NOIRQ
+  php
+  sei
+.endif
   ldx #ZP_COUNT - 1
 @Save:
   lda ZP_FIRST,x
@@ -324,6 +333,9 @@ Report:
   sta ZP_FIRST,x
   dex
   bpl @Restore
+.ifdef NOIRQ
+  plp
+.endif
   rts
 
 ; The 16-bit sum of the bytes CodeStart to CodeEnd - 1: low byte in A, high in X.

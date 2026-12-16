@@ -86,8 +86,9 @@ RAMWRITES`, `P18 WRITE CHECK`): they are kept, so a new run's log reads as the o
 `CART-READS LOADER`, is what the runners wait for.
 
 Several programs take `--define`: `FAKE=1` builds a version that fails on purpose, to show the summary catches it
-(`aciareads`, `busmargin`, `ramwrites`); `PASSES=N` changes the pass count; `VIAON` builds `step4d` to read the cart
-instead of the VIA's timers when the VIA is on; `CONSOLE=1 CFSAVE=1` is the card build.
+(`aciareads`, `busmargin`, `ramwrites`); `NOIRQ=1` runs `ramwrites` with interrupts off; `PASSES=N` changes the pass
+count; `VIAON` builds `step4d` to read the cart instead of the VIA's timers when the VIA is on; `CONSOLE=1 CFSAVE=1` is
+the card build.
 
 ## The images they need
 
