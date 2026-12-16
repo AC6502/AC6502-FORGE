@@ -18,7 +18,8 @@ posts press it down: they take the pins' ends, and the screws cut their own thre
 screws go in from the back, so the front has only the label. Round the edge the back half's lip goes up into the front
 half; a snap tab on each side, near the connector's end, where there are no screws, holds that end shut.
 The sleeve goes over the connector's body while the tab goes into it, and the end wall rests on the connector's top.
-The label's place is a shallow groove round it in the front face.
+The label's place is a shallow groove round it in the front face. Along the back half's lower edge a cutout clears the
+plug of a ribbon cable in the bus header beside the slot, which is on the back's side on every board with a cart slot.
 """
 import json, math, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -99,14 +100,41 @@ def geometry(repo, spec):
     m = min(label[0] - box[0], label[1] - box[1]) - lb['groove'] - spec['chamfer']
     if m < 1:
         faults.append(f"the label's groove is {m:.2f} from the front's bevel: at least 1")
+    cu = spec['cutout']
+    # the wall inside the cutout's sloped roof comes no nearer the card than this (cutout() gives its depth from the back face)
+    reach = spec['thickness'] / 2 - cutout(spec)['fill_depth'] + (spec['end_wall'])
+    if reach < b2 + 3:
+        faults.append(f"the wall inside the back's cutout comes {reach - b2:.2f} from the card's back: at least 3, for its leads")
+    pg = cu['plug']
+    above = pg['top'] - cu['slot_top']          # the plug's top, above the shoulder, which rests on the slot's top
+    if T - pg['near'] > cu['depth'] - 0.3 or above > cu['height']:
+        faults.append(f"the back's cutout, {cu['depth']:g} deep and {cu['height']:g} high, doesn't clear the plug beside the slot: "
+                      f"{T - pg['near']:.2f} in from the back face (and 0.3 more), {above:g} above the shoulder")
+    if cu['depth'] + cu['height'] > T - sleeve['out'][2] - 0.5:
+        faults.append(f"the back's cutout comes within 0.5 of the sleeve's outside, {T - sleeve['out'][2]:g} in from the back face")
     cl = spec['clip']
-    last = spec['grips']['first'] + (spec['grips']['count'] - 1) * spec['grips']['pitch'] + spec['grips']['radius']
+    last =spec['grips']['first'] + (spec['grips']['count'] - 1) * spec['grips']['pitch'] + spec['grips']['radius']
     if last + 1 > cl['from'] or cl['from'] + cl['length'] > cav[3] - 2:
         faults.append('the snap tab runs into the grips or the end wall')
     return {'spec': spec, 'card': (cw, body, tall, tab0, tab1, out['corner'], out['tab_fillet'], out['tab_corner']), 'holes': holes,
             'cav': cav, 'box': box, 'sleeve': sleeve, 'T': T, 'b2': b2, 'front_room': round(T - spec['face'] - b2, 3),
             'label': label, 'cx': cx, 'fits': fits, 'faults': faults,
             'W': round(box[2] - box[0], 3), 'H': round(sleeve['y1'] - box[1], 3), 'body_H': round(box[3] - box[1], 3)}
+
+
+def cutout(spec):
+    """The back half's cutout along its lower edge, for a ribbon cable's plug beside the slot, as two outlines in
+    (depth in from the back face, height up from the end wall's outside face): 'cut', the channel, its roof sloping
+    at 45° towards the end wall so it prints without support, and 'fill', the wall kept round it inside the shell.
+    The cut runs past both faces by 1; the fill leaves the bevel round the back face as it is."""
+    cu = spec['cutout']
+    a, H, w = cu['depth'], cu['height'], cu['wall']
+    r2 = math.sqrt(2)
+    deep = a + H + w * r2                       # where the fill's slope meets the end wall's outside face
+    c = spec['chamfer']
+    return {'cut': [(-1, -1), (-1, H), (a, H), (a + H + 1, -1)],
+            'fill': [(0, c), (0, H + w), (a + w * (r2 - 1), H + w), (deep, 0), (c, 0)],
+            'fill_depth': deep}
 
 
 def _box(x0, x1, y0, y1, z0, z1):
@@ -204,6 +232,12 @@ def solids(g):
         rod = lambda e: Pos(x, -(ya + yb) / 2, cl['bead_at']) * Rot(90, 0, 0) * Cylinder(cl['bead'], yb - ya + 2 * e)
         back += rod(0)
         front -= rod(cl['end_clear'])
+    # the back's cutout along its lower edge, for the plug beside the slot, with a wall round it inside
+    cu, co = sp['cutout'], cutout(sp)
+    on = lambda x: Plane(origin=(x, 0, 0), x_dir=(0, 0, 1), z_dir=(1, 0, 0))    # u: z, v: the card's y
+    prof = lambda pts: Polygon(*[(-T + d, y1 - h) for d, h in pts], align=None)
+    back += extrude(on(g['cx'] - cu['length'] / 2 - cu['wall']) * prof(co['fill']), amount=cu['length'] + 2 * cu['wall'])
+    back -= extrude(on(g['cx'] - cu['length'] / 2) * prof(co['cut']), amount=cu['length'])
     # the label's groove
     L, gw = g['label'], lb['groove']
     ring = _rr(L[0] - gw, L[1] - gw, L[2] + gw, L[3] + gw, lb['radius'] + gw) - _rr(*L, lb['radius'])
@@ -372,6 +406,10 @@ def drawing(repo, g, parts):
     hdim(X(x1), X(xs[1][0]), Y(y0) - 9, Y(y0) - 1, f2(x1 - xs[1][0]))
     vdim(Y(y0), Y(xs[0][1]), X(x1) - 8, X(x1) - 1, f2(xs[0][1] - y0))
     t(X(g['cx']), Y(xs[0][1]) + 1, f"2 × Ø{sc['head']:g} for the screws' heads", 3, 'middle', DIM)
+    cu = sp['cutout']
+    pg = cu['plug']
+    hdim(X(g['cx'] - cu['length'] / 2), X(g['cx'] + cu['length'] / 2), Y(sl['y1']) + 5.5, Y(y1) + 1, f2(cu['length']), True)
+    t(X(g['cx']), Y(y1 - cu['height']) - 2.5, 'the cutout for the plug beside the slot', 3, 'middle', DIM)
 
     X, Y = view('Back', 1, 0, 1, 'Back half, inside: the card lies in it, component side up')
     XF, YF = view('Front', -1, 1, 1, 'Front half, inside')
@@ -428,6 +466,9 @@ def drawing(repo, g, parts):
         f"The sleeve goes over the card connector, {sp['connector'][0]:g} × {sp['connector'][1]:g}: {s['inside'][0]:g} × {s['inside'][1]:g} inside. "
         f"Outside it goes through every top's slot opening, {sp['slot_opening'][0]:g} × {sp['slot_opening'][1]:g} or bigger.",
         f"{g['front_room']:g} of room in front of the card, for a ROM in its socket.",
+        f"A cutout along the back half's lower edge, {cu['length']:g} long, {cu['depth']:g} deep and {cu['height']:g} high, clears the plug "
+        f"of a ribbon cable in the bus header beside the slot, up to {round(pg['top'] - cu['top_face'], 2):g} above the top. "
+        f"Its roof slopes at 45°, so the half prints without support.",
         'All dimensions in mm.']
     for n in notes:
         ls = _wrap(n, 100)
@@ -513,7 +554,7 @@ def drawing(repo, g, parts):
     vdim(V(g['cav'][3]), V(y1), Z(T) + 14, Z(T) + 1, f2(sp['end_wall']))
     hdim(Z(-sl['in'][2]), Z(sl['in'][2]), yb + 6, yb, f2(2 * sl['in'][2]), True)
     hdim(Z(-sl['out'][2]), Z(sl['out'][2]), yb + 14, yb, f2(2 * sl['out'][2]), True)
-    Z, V = sect('x', g['cx'], 38, sl['y1'] + 0.5, 'Through the middle, on a connector', 'the connector dashed, by the calipers')
+    Z, V = sect('x', g['cx'], 38, sl['y1'] + 0.5, 'Through the middle, on a connector', 'the connector dashed, by the calipers, and the plug beside it')
     cn = sp['connector'][1] / 2
     yb = V(sl['y1'] + 0.5)
     A(f'<path d="M{Z(-cn):g},{yb:g} V{V(y1):g} H{Z(cn):g} V{yb:g}" fill="none" stroke="#b4561e" stroke-width="0.35" stroke-dasharray="2 1.2"/>')
@@ -521,6 +562,11 @@ def drawing(repo, g, parts):
     vdim(V(y1), V(tall), Z(T) + 6, Z(b2) + 1, f2(tall - y1))
     hdim(Z(b2), Z(T - sp['face']), V(42), V(43), f2(g['front_room']))
     t(Z((b2 + T) / 2 - 0.5), V(45), 'room for parts', 2.8, 'middle', DIM)
+    # the back's cutout, and the plug it clears, dashed
+    above = pg['top'] - cu['slot_top']
+    vdim(V(y1 - cu['height']), V(y1), Z(-T) - 9, Z(-T) - 1, f2(cu['height']))
+    hdim(Z(-T), Z(-T + cu['depth']), yb + 6, V(y1) + 1, f2(cu['depth']), True)
+    A(f'<path d="M{Z(-T):g},{V(y1 - above):g} H{Z(-pg["near"]):g} V{yb:g}" fill="none" stroke="#b4561e" stroke-width="0.35" stroke-dasharray="2 1.2"/>')
     Z, V = sect('y', cl['from'] + cl['length'] / 2, x0 - 0.5, 10, 'Through a snap tab', 'cut across, seen from the top')
     yb = V(10)
     hdim(Z(0), Z(cl['bead_at']), yb + 6, yb, f2(cl['bead_at']), True)
