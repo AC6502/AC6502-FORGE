@@ -84,6 +84,7 @@
   "mt8808": "The MT8808 is out of production, and eBay is the likely source. The Keyboard Encoder Helper is the recommended way to handle a keyboard instead.",
   "32pf": "Fit 32 or 33 pF. 33 pF is the standard value, and it is what the tested card has.",
   "fit-10k-smd": "Fit 10k, not 1k. If your board came with 1k soldered here, replace it. See the build notes.",
+  "fit-presold": "No: 1k is soldered here; replace it",
   "fit-10k": "Fit 10k, not the 1k in the original files. See the build notes.",
   "dnp": "Do not fit this. If your board came with it soldered, remove it. See the build notes.",
   "hitachi-silk": "The silk says AS6C62256; fit the Hitachi HM62256LP-70 listed here, from Jameco. ",

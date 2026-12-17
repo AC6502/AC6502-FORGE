@@ -144,6 +144,11 @@ def revision(ctx):
         x = t[s:e]
         a = re.search(r'\n\t\t\(attr ([^)]*)\)', x)
         F[fp_ref(x).upper()] = a.group(1).split() if a else []
+        # JLCPCB fits every part with an LCSC number, and BOM.md marks it pre-soldered. A through-hole part is the
+        # builder's to fit, so it has none; a surface-mount footprint is marked smd, as in the library.
+        lc = re.search(r'\n\t\t\(property "LCSC" "([^"]+)"', x)
+        if lc and 'smd' not in F[fp_ref(x).upper()] and 'dnp' not in F[fp_ref(x).upper()]:
+            out.append(f'{tag} {fp_ref(x)}: LCSC {lc.group(1)} on a footprint not marked smd')
     want = {k for k, a in F.items() if 'exclude_from_pos_files' not in a and 'dnp' not in a and '**' not in k}
     if os.path.exists(pd + '/positions.csv'):
         have = {l.split(',')[0].lstrip('﻿') for l in open(pd + '/positions.csv', encoding='utf-8').read().splitlines()[1:]}

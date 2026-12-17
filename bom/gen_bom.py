@@ -87,8 +87,12 @@ def rev_rows(repo,board,rev,path):
         val='Keyswitch' if i=='keyswitch-mx' else P.get('Value','')
         k=f'{repo}|{board}|{rev}|{ref}'
         if k in FIT and silk_value(b): val=f"10k (the silk says {P.get('Value','')})"
-        presold='smd' in a and bool(P.get('LCSC'))
-        rows.setdefault((i,val),dict(id=i,val=val,refs=[],presold=presold))['refs'].append(ref)
+        # Pre-soldered: JLCPCB fits every part with an LCSC number, the same parts as bom.csv's LCSC column and
+        # board-images' factory(). On a made or ordered board, a part a build note fits instead ('fit') isn't what the
+        # factory soldered there, so its row says so ('refit'), and the through-hole carts keep it for the swap.
+        presold=bool(P.get('LCSC'))
+        if presold and k in FIT and status(repo,board,rev)!='drawn': presold='refit'
+        rows.setdefault((i,val,presold),dict(id=i,val=val,refs=[],presold=presold))['refs'].append(ref)
     R=sorted(rows.values(),key=lambda r:nat(sorted(r['refs'],key=nat)[0]))
     return R,socks,dnp,pins
 def cart_lines(repo,board,rev,R,socks,pins,sup,through):
@@ -97,7 +101,7 @@ def cart_lines(repo,board,rev,R,socks,pins,sup,through):
         if not n: return
         x=tot.setdefault(n,[mpn,0,[]]);x[1]+=q;x[2].append(ref)
     for r in R:
-        if through and r['presold']: continue
+        if through and r['presold'] is True: continue
         if r['id'] not in C: continue
         e=C[r['id']]
         if r['id'].startswith('BREADBOARD HEADERS'): continue
@@ -216,7 +220,7 @@ def gen(repo):
                 ms=MACHINED.fullmatch(r['id'])
                 if ms: name=f"Machined pins, 2.54 mm, cut from a {int(ms.group(1))}-pin strip ({part_name(e)})"
                 dk,mo=e.get('digikey'),e.get('mouser')
-                o.append(f"| {ranges(r['refs'])} | {len(r['refs'])} | {r['val'].replace('|','/')} | {name} | {L_dk(dk)} | {L_mo(mo)} | {other_cell(e)} |"+((' Yes |' if r['presold'] else ' |') if has else ''))
+                o.append(f"| {ranges(r['refs'])} | {len(r['refs'])} | {r['val'].replace('|','/')} | {name} | {L_dk(dk)} | {L_mo(mo)} | {other_cell(e)} |"+((' Yes |' if r['presold'] is True else f" {M['fit-presold']} |" if r['presold'] else ' |') if has else ''))
                 if e.get('note') and not st: notes.setdefault(e['note'],[]).extend(r['refs'])
                 for x in r['refs']:
                     if (repo,b,rev,x) in REF_NOTE: notes.setdefault(REF_NOTE[(repo,b,rev,x)],[]).append(x)
