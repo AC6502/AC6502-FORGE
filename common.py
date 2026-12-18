@@ -70,7 +70,7 @@ def repo_of(path):
 # (orders.json). 'flat': a dict keyed by repository. 'list': a list of entries, each with a "repo". Keys that start
 # with '_' are notes about the file, kept in every copy.
 DATA={'orders.json':'sections','offboard.json':'sections','assignment.json':'flat','bom.json':'flat',
-      'tindie.json':'flat','jumpers.json':'list','bios.json':'list','audit.json':'list','cardedge.json':'sections','logos.json':'sections'}
+      'jumpers.json':'list','bios.json':'list','audit.json':'list','cardedge.json':'sections','logos.json':'sections'}
 GENERATED={'audit.json'}   # written by a tool into work/, never committed
 def _path(r,name):
     if name in GENERATED: return os.path.join(WORK,name[:-len('.json')],f'{r}.json')

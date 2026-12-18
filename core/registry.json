@@ -975,7 +975,6 @@
    "about": "REVISIONS.md and the README's Which revision to make section (revision-audit/register.py).",
    "inputs": [
     "Data/orders.json",
-    "Data/tindie.json",
     "BOM.md",
     "REVISIONS.md",
     "exists:CAD/Tops/",

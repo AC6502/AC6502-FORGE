@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Write REVISIONS.md, and the README's "Which revision to make" section, in each AC6502 KiCad repo from audit.json,
-orders.json and each computer's Tindie listing (tindie.json). The labels come from labels.py. forge makes them (register(ctx)).
+"""Write REVISIONS.md, and the README's "Which revision to make" section, in each AC6502 KiCad repo from audit.json
+and orders.json. The labels come from labels.py. forge makes them (register(ctx)).
 It also checks that every revision is explained: each revision has a History entry in REVISIONS.md, and
 each made revision that a newer one supersedes has a "Building a Rev X" note under its board in BOM.md's build notes
 ("Building a board made as Rev X" for boards whose revision's design was replaced). It can't judge the wording.
@@ -10,8 +10,6 @@ import json,os,re,glob,collections,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import labels
 H=os.path.dirname(os.path.abspath(__file__));from common import K as BASE,SCOPE,load
 R=load('audit.json');O=load('orders.json')
-TIN=load('tindie.json')   # stock of each revision on sale, in its computer's Tindie listing; see its _about
-def tindie(repo,b,rev): return TIN.get(f'{repo}|{b}|{rev}')
 def corner(x):
     c=x.get('corner') or []
     if not c or abs((x.get('size') or [0,0])[1]-57.62)<.1 or x['board'] in('Flash Cart','ROM Cart'): return '—'
@@ -116,7 +114,7 @@ def unexplained(repo):
 def revisions(repo):
     """REVISIONS.md's text: the table, made again, and the hand-written History kept as it is. Also {status: count}."""
     d=f'{BASE}AC6502-{repo}';rows=[];cnt=collections.Counter()
-    out=INTRO+'| Board | Rev | Status | Label | Order | Ordered | Made from | Tindie stock | Size (mm) | Holes | Top panel | Enclosure | Notes |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n'
+    out=INTRO+'| Board | Rev | Status | Label | Order | Ordered | Made from | Size (mm) | Holes | Top panel | Enclosure | Notes |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n'
     for x in sorted([r for r in R if r['repo']==repo],key=lambda r:(r['board'],r['rev'])):
         k=f"{repo}|{x['board']}|{x['rev']}";b=x['board'];rev='Rev '+x['rev'];oi=gd=src='';notes=[]
         if k in O['made']: st='Made, matches order';oi,gd,src=O['made'][k];src='`'+src+'`'
@@ -127,7 +125,7 @@ def revisions(repo):
         elif k in O['ordered']: st='Ordered';notes.append(O['ordered'][k])
         elif k in O['made_unchecked']: st='Made, not compared';notes.append(O['made_unchecked'][k])
         else: st='To confirm'
-        cnt[st]+=1;ti=tindie(repo,b,x['rev'])
+        cnt[st]+=1
         # Only tracked file types count: LightBurn and slicer files (.lbrn2, .3mf, .bgcode) are the owner's, untracked.
         top='yes' if glob.glob(f'{d}/CAD/Tops/{glob.escape(b)}/{rev}/*.svg') else '—'
         enc='yes' if [f for f in glob.glob(f'{d}/CAD/Enclosures/{glob.escape(b)}/{rev}/*') if not f.endswith(('.lbrn2','.3mf','.bgcode'))] else '—'
@@ -136,8 +134,8 @@ def revisions(repo):
         if k in O.get('notes',{}): notes.append(O['notes'][k])
         notes+=[i for i in x['issues']]
         sz='×'.join(f'{v:g}' for v in x['size']) if x.get('size') else 'in footprint'
-        out+=f"| {b} | {x['rev']} | {st} | {labels.cell(repo,b,x['rev'])} | {oi} | {gd} | {src} | {ti if ti is not None else '—'} | {sz} | {corner(x)} | {top} | {enc} | {'; '.join(notes)} |\n"
-    out+=f"\nJLCPCB's orders were checked on 2026-11-04: each production zip marked *Made, matches order* was compared byte for byte with JLCPCB's copy, and its PCB regenerated to the same copper, mask, outline and holes. Each time this table is written, every PCB is checked again against its production zip, for copper and drill holes. Tindie stock is each revision's stock in its computer's Tindie listing, from `Data/tindie.json`; a dash is a revision not on sale.\n"
+        out+=f"| {b} | {x['rev']} | {st} | {labels.cell(repo,b,x['rev'])} | {oi} | {gd} | {src} | {sz} | {corner(x)} | {top} | {enc} | {'; '.join(notes)} |\n"
+    out+=f"\nJLCPCB's orders were checked on 2026-11-04: each production zip marked *Made, matches order* was compared byte for byte with JLCPCB's copy, and its PCB regenerated to the same copper, mask, outline and holes. Each time this table is written, every PCB is checked again against its production zip, for copper and drill holes.\n"
     HS='<!-- History: hand-written. forge keeps everything from here to the end. -->'
     old=open(f'{d}/REVISIONS.md',encoding='utf8').read() if os.path.exists(f'{d}/REVISIONS.md') else ''
     if HS in old: out=out.rstrip('\n')+'\n\n'+old[old.index(HS):]

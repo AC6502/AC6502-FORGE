@@ -39,7 +39,6 @@ Each KiCad repository keeps its own records in its `Data/` folder:
 | `jumpers.json` | What each jumper is for, how it's shipped and what to do with it. |
 | `offboard.json` | Exceptions to the off-board header rules. |
 | `bios.json` | Whether each revision works with the stock BIOS: its category, a one-line reason and the reason's source. |
-| `tindie.json` | Stock on each board's Tindie listing, as last read. |
 | `cardedge.json` | Newest revisions that don't meet the card edge standard yet, and the item that fixes each. Only in the repositories with cards or carts. |
 | `logos.json` | Newest revisions not yet made whose logo isn't in its place yet, with the item that moves each (`pending`), and the boards the owner ruled keep their logo where it is, with the reason (`exceptions`). |
 | `build-notes/` | The repository's build guides: `rev10.py` and `rev11.py`, the pages of each revision line's guide, with any helpers named `_<computer>_*.py`, and `built.json`, the digest each guide was last built from. |
