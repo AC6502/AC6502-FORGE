@@ -30,7 +30,7 @@ the boards its own data file names. Staleness is a git diff against origin/main,
 A target made since its inputs changed isn't stale: its outputs are newer than every changed input, as make tells.
 --json gives every answer as data; --fetch runs git fetch first.
 """
-import argparse, fnmatch, glob, hashlib, importlib.util, json, os, re, subprocess, sys, time
+import argparse, collections, fnmatch, glob, hashlib, importlib.util, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -329,14 +329,16 @@ def shared_outputs():
     return {o for o in outs if outs.count(o) > 1}
 
 
-def built(t, changed_files):
+def built(t, changed_files, ambiguous=()):
     """True when forge has made this target since every one of its changed inputs changed: each output it names exists
     and is newer than each of them (a deleted input counts as newest). A wildcard output counts by its newest match:
     forge writes or touches all of a target's files at once, and a pattern may also match a file the target doesn't
     make (an enclosure base's STL, for a revision whose drawing isn't approved yet). An output that more than
     one kind writes, the README, shows nothing by its time, so such a target is never taken as built: an edit by hand,
-    or another section made, would hide it."""
-    if not t.makes() or any(o in shared_outputs() for o in t.spec.get('outputs', [])):
+    or another section made, would hide it. Nor is one whose output, filled in, is another target's too (ambiguous): the
+    two build guides of a computer have one pattern, and making the Rev 1.0 guide would hide a stale Rev 1.1."""
+    if not t.makes() or any(o in shared_outputs() for o in t.spec.get('outputs', [])) or \
+            any((t.repo, o) in ambiguous for o in t.outputs()):
         return False
     outs = []
     for o in t.outputs():
@@ -353,10 +355,12 @@ def built(t, changed_files):
 def assess(ts):
     """Each target's reasons: its own data and code, the sources its data was derived from, then after any stale kind
     it needs, until nothing more changes."""
+    count = collections.Counter((t.repo, o) for t in ts if t.makes() for o in set(t.outputs()))
+    ambiguous = {k for k, n in count.items() if n > 1}
     for t in ts:
         d = hits(t.inputs(), t.repo, t.values)
         c = hits(t.spec.get('code', []), t.repo, t.values)
-        if (d or c) and not built(t, d + c):
+        if (d or c) and not built(t, d + c, ambiguous):
             if d:
                 t.reasons.append(('data', d))
             if c:

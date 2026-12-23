@@ -217,7 +217,7 @@ def scope(ctx):
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, here)
     import cli
-    cli.built = lambda t, changed: False        # as if nothing had been made since
+    cli.built = lambda t, changed, *_: False        # as if nothing had been made since
     out = []
     for e in json.load(open(os.path.join(here, 'scope.json')))['edits']:
         if e['repo'] != ctx.repo:

@@ -70,7 +70,7 @@ cart image it came from.
 | `romreads` | Reads of ROM pages `$C0`–`$FF` through a pointer in zero page, `lda (zp),y`, each read twice: the read fault's measure, with no cart | 2,048 passes; 10 min at 1 MHz, 5 at 2 MHz |
 | `busmargin` | The same read, the pointer's low byte swept `$00`–`$FF` and its high byte over RAM `$40`–`$7F` and ROM `$C0`–`$FF`, each RAM page holding its own number | 256 passes; 8 min at 1 MHz |
 | `ramwrites` | Six patterns written over RAM `$1000`–`$7FFF` and read back, a wrong byte read again to tell a read fault from a byte stored wrong, and the program's own code summed after every pattern | 64 passes; 4 min at 2 MHz |
-| `hctwrites` | The ACE's other parts that take a write: the banked RAM, the RTC's memory and the CF card, written and read back | a few minutes |
+| `hctwrites` | The RTC's memory, put back afterwards, and the CF card, each written and read back. **It overwrites 64 sectors of the card, from LBA `$2000`** (disk bank 4). To leave the card alone, type `POKE 781,PEEK(781) AND 247` at BASIC's prompt first, which hides the card until the next reset | seconds without the card; a few minutes with it |
 | `aciareads` | The R6551's control and command registers read back about a million times each | 15 s |
 | `openbus` | Reads of an empty I/O window: what the open bus returns | seconds |
 | `cfinit` | Brings up a CF card that the BIOS missed at boot (at 2 MHz the BIOS's probe times out) | seconds |

@@ -24,6 +24,7 @@ export function summarize(name, raw, { image = cartImage(), bios = BIOS } = {}) 
   if (name === 'aciareads') return summarizeAcia(raw)
   if (name === 'busmargin') return summarizeBusmargin(raw, b())
   if (name === 'ramwrites') return summarizeRam(raw)
+  if (name === 'hctwrites') return summarizeHct(raw)
   return {}
 }
 
@@ -255,6 +256,20 @@ export function summarizeBusmargin(raw, bios = BIOS()) {
   return { step: 'busmargin', passes: progress.length ? progress.at(-1)[0] : 0, total: total ? parseInt(total[1], 16) : null,
     pages, lows, records: records.length, kinds, bitUp, bitDown, flippedBitLowInBoth,
     meanRisingLines: kinds.decoded ? +(risingLines / kinds.decoded).toFixed(2) : null, topPairs, examples }
+}
+
+// hctwrites.asm: the RTC's memory and the CF card. A part the machine doesn't have, or that was masked out of
+// HW_PRESENT, is null, not 0. total is null if the program never got to its last line.
+export function summarizeHct(raw) {
+  const n = (h) => parseInt(h, 16)
+  const rtc = /^RTC ERRORS, RESTORE ERRORS: ([0-9A-F]{4}) ([0-9A-F]{2})/m.exec(raw)
+  const t = /^T ([0-9A-F]{4}) ([0-9A-F]{4}) ([0-9A-F]{2})/m.exec(raw)
+  const cf = t && !/^CF ABSENT/m.test(raw)
+  const records = (kind, bytes) => [...raw.matchAll(new RegExp(`^${kind}((?: [0-9A-F]{2}){${bytes}})\\s*$`, 'gm'))].map((m) => m[1].trim())
+  return { step: 'hctwrites', outcome: t ? 'done' : 'did not finish',
+    total: t ? n(t[1]) + n(t[2]) + n(t[3]) + (rtc ? n(rtc[2]) : 0) : null,
+    rtc: rtc ? { errors: n(rtc[1]), restoreErrors: n(rtc[2]), records: records('R', 4) } : null,
+    cf: cf ? { errors: n(t[2]), commandErrors: n(t[3]), records: records('S', 5) } : null }
 }
 
 // ramwrites.asm: write-and-verify over RAM $1000-$7FFF. A record whose

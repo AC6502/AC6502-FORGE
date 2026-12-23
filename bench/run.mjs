@@ -8,7 +8,7 @@
 //   romreads    (zp),y reads of ROM pages $C0-$FF, read twice: the read fault's measure, no cart
 //   busmargin   the (zp),y pointer swept over RAM and ROM pages (--bios for a 1.x machine's ROM)
 //   ramwrites   RAM write and read-back, $1000-$7FFF, with a code sum after every pattern
-//   hctwrites   the banked RAM, the RTC's memory and the CF card, written and read back
+//   hctwrites   the RTC's memory and the CF card, written and read back; it overwrites 64 of the card's sectors
 //   aciareads   the R6551's registers read back
 //   openbus     reads of an empty I/O window: what the open bus returns
 //   cfinit      brings up a CF card after a 2 MHz boot
