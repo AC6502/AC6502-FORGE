@@ -15,6 +15,8 @@ The top is drawn as the board sits on the plate, seen from above, with its back-
   - an opening round every part a builder needs to reach: pin headers (not right-angle ones, which plug in from the
     side) and JST XH headers, card slots, box headers
     for ribbon cables (bus and GPIO) and DIP switches, by footprint; a Ø3.3 hole over a reset button; and whatever the top's spec names;
+  - a radial electrolytic gets a round opening, sized for the taller, wider case a builder may fit in place of the
+    BOM's low one, whose 3D model doesn't reach the top;
   - a crystal gets a slot with round ends, and keys a window round them (round the switches, under their caps);
   - a ZIF socket gets a window along its lever's swing, from the center of its knob on past the socket's end (its
     knob is what stands above the lever's height, and above any module in the ZIF);
@@ -44,6 +46,7 @@ BACKGROUND = 'background-color:rgb(255,255,255)'
 
 RULES = [  # (text in the footprint's name, kind): the first that matches
     ('Crystal_HC49', 'crystal'),
+    ('CP_Radial', 'electrolytic'),   # the BOM's is 7 mm tall, but a builder may fit an 11 mm one (owner, 2026-12-23)
     ('_Horizontal', None),        # a right-angle header plugs in from the side: nothing reaches it from above (owner)
     ('SW_Cherry_MX', 'keys'),
     ('PinHeader', 'access'),
@@ -224,7 +227,7 @@ class Top:
             b = [box[0] - m, box[1] - m, box[2] + m, box[3] + m]
             r = o[kind].get('radius')
         b = round_out(b, o['round_to'])
-        if kind == 'crystal':
+        if kind in ('crystal', 'electrolytic'):
             r = min(b[2] - b[0], b[3] - b[1]) / 2
         self.openings.append({'refs': list(refs), 'kind': kind, 'box': b, 'radius': r, 'why': why})
 
@@ -250,6 +253,11 @@ class Top:
             reaches = p['slice'] is not None and self.outline.intersection(sbox(*self.tb(p['slice']))).area > 0.01
             if kind == 'keys':
                 keys.append(p)
+            elif kind == 'electrolytic' and body:
+                # round the widest case it is for, centered on the part, or round the part's own body if that is wider
+                cx, cy = (body[0] + body[2]) / 2, (body[1] + body[3]) / 2
+                h = max(self.std['openings'][kind]['fits'], body[2] - body[0], body[3] - body[1]) / 2
+                self.add([p['ref']], kind, [cx - h, cy - h, cx + h, cy + h], 'room for an electrolytic taller than the standoffs')
             elif kind and body:
                 self.add([p['ref']], kind, body, f"{p['fpid'].split(':')[-1]}" + (', reaches into the top' if reaches else ''))
             elif ('SW_PUSH' in p['fpid'] or 'Tact Switch' in p['fpid']) and 'RESET' in p['value'].upper():
@@ -354,17 +362,21 @@ class Top:
             s = self.shape(o)
             # each member of a merged opening is measured on its own, so one near an edge runs out through it
             # even when another member already reaches past that edge
-            for side, src in [(side, m) for m in (o.get('members') or [None]) for side in range(4)]:
+            members = list(zip(o.get('members') or [None], o.get('member_kinds') or [o['kind']]))
+            for side, src, kind in [(side, m, k) for m, k in members for side in range(4)]:
                 src = s if src is None else src
                 b = src.bounds
                 left = side < 2   # sides 0, 1: x0, y0 (towards the back-left); 2, 3: x1, y1
                 axis = side % 2
                 strip = (b[side] - ob[side]) if left else (ob[side] - b[side])
-                if not 0 < strip < gap:
+                # a round opening is as wide as it gets only at its middle: it runs out from there, at its full width,
+                # and does so even where its rim already crosses the edge, which would leave two thin points
+                half = (b[2] - b[0]) / 2 if kind == 'electrolytic' else 0
+                if not -half < strip < gap:
                     continue
                 # the opening's full width along that edge: what of it lies within 2 mm of its own side, past any
                 # rounded corner it has
-                d = 2.0
+                d = half or 2.0
                 if axis == 1:
                     cut = sbox(-1e3, b[1], 1e3, b[1] + d) if left else sbox(-1e3, b[3] - d, 1e3, b[3])
                 else:
@@ -386,7 +398,7 @@ class Top:
                                       f"kept, because it holds the top together")
                     continue
                 s = unary_union([s, sweep])
-                self.notes.append(f"{'+'.join(o['refs'][:3])}: would have left {strip:.2f} mm of acrylic at the board's "
+                self.notes.append(f"{'+'.join(o['refs'][:3])}: would have left {max(strip, 0):.2f} mm of acrylic at the board's "
                                   f"edge, less than {gap:g} mm, so it runs out through the edge")
             if not s.equals(self.shape(o)):
                 o['poly'] = s

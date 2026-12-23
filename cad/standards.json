@@ -39,6 +39,10 @@
    "margin": 2.0,
    "radius": 1.0
   },
+  "electrolytic": {
+   "fits": 5.5,
+   "margin": 1.0
+  },
   "crystal": {
    "margin": 0.5
   },
