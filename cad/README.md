@@ -240,9 +240,6 @@ the top's outline, and wherever the builder **needs to reach a short part**.
   outline clears them. Two that reach in without an opening, the Backplane Pro 1.1 and 1.2's power jack and the DB9
   under the Joystick Helper's enclosure top, get openings (owner). The RCA jacks stand about 13 mm high inside the
   edge too, flush with the top's face, and get notches (owner, 2026-11-29).
-- **Every radial electrolytic**, whatever its 3D model's height (owner, 2026-12-23). The BOM's 10 µF is 4 mm across and
-  7 mm tall and fits under the top, but the common one is 5 mm across and 11 mm tall, and a builder may fit what is on
-  hand. Its opening is round, for a case up to 5.5 mm across (`fits`).
 - **Short parts to reach**, on every top: every upright pin header and JST XH header, so every jumper
   (`Data/jumpers.json`) and off-board header (`Data/offboard.json`); every box header for a ribbon
   cable, bus or GPIO, whose plug comes up through the top (owner, 2026-11-07: the Fusion tops of the Keypad Helper
@@ -272,7 +269,6 @@ every opening has round-number sizes.
 | DIP switches, ZIF and swapped-chip sockets, box headers for ribbon cables | 1.5 mm | 1.0 mm | 29 openings with the card slots, each 1.50 on all four sides |
 | A socket that carries a module | 2.0 mm | 1.0 mm | owner, 2026-11-29: breathing room |
 | An HC-49 crystal | 0.5 mm, as a slot with round ends | half the slot's width | 0.35–0.48 on 8 tops; 0.5 was meant (owner) |
-| A radial electrolytic | 1.0 mm round a 5.5 mm case, so Ø7.5 | half its width | the one fitted to the first VCS Board is about 5.25 mm across (owner, 2026-12-23) |
 | An LCD window | 1.0 mm | 1.0 mm | KIM Keypad LCD Helper |
 | A keyboard window, round all its keys | 1.9 mm across, 1.6 mm front to back | 1.0 mm | ACE, COB Keyboard Helper (owner: to be tried on the KIM Board) |
 
@@ -295,7 +291,7 @@ have.
 of acrylic between it and the board's edge (`merge_below`, the same web as between two openings), it becomes a notch
 at its full width, as Fusion's Keypad Helper top had at its box header. The strip stays only where the notch would cut
 into a mounting hole's keep-out, or where the strip is what holds the top together (the Keypad LCD Helper 1.1's frame,
-along its front edge); the top's notes say which. A round opening runs out from its middle, at its full width.
+along its front edge); the top's notes say which.
 
 **Where a notch meets the edge, the acrylic's corner is rounded 1 mm** (`notch_corner`, owner, 2026-11-09), as on
 Fusion's Keypad LCD Helper 1.0 top. Rounding the opening's own corner there instead would leave a sharp point of
