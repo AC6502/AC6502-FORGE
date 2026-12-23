@@ -25,6 +25,11 @@
    "old": "\\bnpm run verify -- ",
    "now": "npm run samples -- (AC6502-DOCS)",
    "since": "2026-12-12"
+  },
+  {
+   "old": "\\bnpm run photo\\b(?!s)|\\bphoto\\.mjs\\b",
+   "now": "npm run gallery (AC6502-WWW)",
+   "since": "2026-12-23"
   }
  ],
  "exceptions": {}
