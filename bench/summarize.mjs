@@ -177,11 +177,6 @@ export function summarizeSweep(raw) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [kind, file] = process.argv.slice(2)
-  console.log(JSON.stringify(summarize(kind, readFileSync(file, 'latin1')), null, 2))
-}
-
 // The bisection's ACIA check (aciareads.asm): failures per condition, and which bits
 // went wrong which way. A slow rise on the R6551's data lines shows as 1 read as 0.
 export const ACIA_CONDS = ['SC_CTRL as set', 'SC_CMD as set', 'SC_CTRL = $FF', 'SC_CTRL = $6F',
@@ -298,4 +293,10 @@ export function summarizeRam(raw) {
   }
   return { step: 'ramwrites', passes: progress.length ? progress.at(-1)[0] : 0, total: total ? parseInt(total[1], 16) : null,
     codeSumFailures: k ? parseInt(k[1], 16) : null, byPattern, records: records.length, kinds, bitUp, bitDown, examples, progress }
+}
+
+// On its own: last in the file, so every table above is set before it runs.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [kind, file] = process.argv.slice(2)
+  console.log(JSON.stringify(summarize(kind, readFileSync(file, 'latin1')), null, 2))
 }
