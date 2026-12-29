@@ -1,7 +1,7 @@
 {
  "why": "The BIOS 1.x include against the BIOS release it describes.",
  "include": "ASM:6502.inc",
- "bios": "v1.8",
+ "bios": "v1.9",
  "allow": [
   "MONITOR_ENTRY",
   "MONITOR_BRK_ENTRY"

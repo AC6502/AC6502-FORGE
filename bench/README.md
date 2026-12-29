@@ -51,7 +51,7 @@ board the session used gets a one-line pointer in its own `Bench/LOG.md`, under 
 | `lib/bench.mjs`, `lib/benchlog.mjs` | Where things are and how a program is built; the session, its log entry and its pointers. |
 | `lib/ace.mjs` | The serial driver: raw tty, no npm packages, BASIC typed at the prompt, XMODEM. Copied from AC6502-PICOVDP `tools/lib/ace.mjs` at `d43b9c2`. |
 | `lib/machine.inc`, `lib/prg.cfg` | The machine's ports and the BASIC stub of a `.prg`, and its linker file. From AC6502-PICOVDP `tests/machine/` at `d43b9c2`. |
-| `lib/6502-VDP.inc`, `lib/6502-1M.cfg`, `lib/6502-512K.cfg` | The BIOS entry points and the Flash Cart's linker files, for the loader cart. From AC6502-ASM at `9177db5`. |
+| `lib/6502-VDP.inc`, `lib/6502-1M.cfg`, `lib/6502-512K.cfg` | The BIOS entry points and the Flash Cart's linker files, for the loader cart. From AC6502-ASM at `38fb765`. |
 
 `ACE_PORT` names the serial port; without it the first `/dev/cu.usbserial-*` is used. **The DEV Board** has three
 USB serial ports; the runners use its console, the second. `DEV_PORTS` names a folder that `devsim --serve FOLDER`

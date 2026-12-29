@@ -10,6 +10,6 @@
   "supply": "the ACE's own brick, 5.15 V at TP1-TP2",
   "jumpers": "J1 at 2 MHz; every SW69 position closed",
   "clock": "2 MHz",
-  "rom": "BIOS 2.2.0",
+  "rom": "BIOS 2.3.0",
   "conclusion": null
 }

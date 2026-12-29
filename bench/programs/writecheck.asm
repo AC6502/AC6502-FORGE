@@ -38,7 +38,7 @@
 ;  13 ACIA     three lines of text sent by direct writes to the R6551's data register; the
 ;              host checks them (X lines)
 ;  14 ROM      $A000-$BFFF summed each pass (R lines); the host checks it against the BIOS
-;              image soak.mjs is given (default 2.2.0)
+;              image soak.mjs is given (default work/bench/BIOS.bin)
 ;
 ; Output: H hh (HW_PRESENT); per pass P pp tttttt (running total); E ss aaaa ee gg oo per
 ; mismatch (section, address, expected, read, the opcode that followed the write), at most
