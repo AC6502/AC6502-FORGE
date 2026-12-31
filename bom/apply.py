@@ -168,7 +168,13 @@ def run(dry):
         # bom.csv
         pd=f"{K}AC6502-{repo}/Production/{board}/Rev {rev}"
         if os.path.isdir(pd) and not dry:
-            open(pd+'/bom.csv','w',encoding='utf-8',newline='').write(gen_bom(t))
+            # written only when it changed, and its time kept: a newer bom.csv would make the zip and the placement
+            # files beside it look made since the PCB changed, and forge would leave them stale
+            bf=pd+'/bom.csv';new_bom=gen_bom(t);was=os.path.exists(bf)
+            if not was or open(bf,encoding='utf-8',newline='').read()!=new_bom:
+                times=(os.stat(bf).st_atime_ns,os.stat(bf).st_mtime_ns) if was else None
+                open(bf,'w',encoding='utf-8',newline='').write(new_bom)
+                if times: os.utime(bf,ns=times)
     for lf in files('Libraries/*.kicad_sym'):
         t=open(lf,encoding='utf-8',newline='').read();o=t
         for n,v,x,z in reversed(props(t,'\t\t')):
