@@ -9,12 +9,23 @@ Solid is needed, outline is used if fitted, and joined, two tiles in one with a 
 full size. Its words are Bebas Neue's own outlines, so no font is needed to open or print one. The icons are drawn on
 a 7.2 mm tile and scaled to the data's.
 """
+import math
+
 from keycaps import text
 
 INK, PAPER = '#16202c', '#ffffff'
 W = 7.2             # the tile the icons are drawn on
 EDGE, R = 0.3, 0.9  # the outline's width and the corners
 BIG, WORD = 2.9, 1.65   # cap heights
+
+
+def _knob(x=3.6, y=2.95, r=1.25, slot=0.42, depth=1.1, turn=40):
+    """The knob's outline, as straight lines: round the disc, then down into the slot and out of it."""
+    half = math.asin(slot / 2 / r)
+    pts = [(r * math.sin(half + k * (2 * math.pi - 2 * half) / 60), -r * math.cos(half + k * (2 * math.pi - 2 * half) / 60)) for k in range(61)]
+    pts += [(-slot / 2, depth - r), (slot / 2, depth - r)]
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    return 'M' + 'L'.join(f'{x + a * c - b * s:.3f} {y + a * s + b * c:.3f}' for a, b in pts) + 'z'
 
 
 def _icon(name, c):
@@ -30,6 +41,8 @@ def _icon(name, c):
             f'<circle cx="{x}" cy="{y}" r="0.24" {f}/>' for y, xs in ((2.1, (2.2, 2.9, 3.6, 4.3, 5.0)), (3.05, (2.55, 3.25, 3.95, 4.65))) for x in xs),
         'speaker': f'<path d="M1.6 1.9h0.9l1.1-0.9v3.2l-1.1-0.9h-0.9z" {f}/><path d="M4.4 1.8q0.6 0.8 0 1.6M5.2 1.2q1.1 1.4 0 2.8" {s}/>',
         'joystick': f'<circle cx="3.6" cy="1.25" r="0.75" {f}/><path d="M3.6 1.9v1.5" {s}/><path d="M1.9 4.3v-0.9h3.4v0.9z" {s}/>',
+        # A disc with a slot open at its edge: one plain outline, so every program draws it
+        'knob': f'<path d="{_knob()}" {f}/><path d="M1.72 3.63A2 2 0 1 1 5.48 3.63" {s}/>',
         'key': f'<rect x="1.8" y="0.8" width="3.6" height="3.5" rx="0.5" {s}/><rect x="2.4" y="1.1" width="2.4" height="2.2" rx="0.35" {s}/>',
         'chip': f'<rect x="2" y="1.5" width="3.2" height="2.1" {s}/><path d="M2.6 1.4V0.8M3.6 1.4V0.8M4.6 1.4V0.8M2.6 3.7v0.6M3.6 3.7v0.6M4.6 3.7v0.6" {s}/>',
     }.get(name)
