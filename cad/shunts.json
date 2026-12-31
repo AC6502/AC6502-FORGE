@@ -282,6 +282,16 @@
     "source": "Data/jumpers.json: \"Fit the shunt beside `$9C00`: IO 8, the video window.\" Pins 15 and 16 are the pair beside `$9C00` (pin 15's net is /$9C00)."
    }
   },
+  "COB|Paddle Helper|1.1": {
+   "J4": {
+    "pairs": null,
+    "source": "Data/jumpers.json: \"Fit one shunt on each\", beside `SID` or `328`: the builder's choice, with no usual setting."
+   },
+   "J5": {
+    "pairs": null,
+    "source": "Data/jumpers.json: \"Fit one shunt on each\", beside `SID` or `328`: the builder's choice, with no usual setting."
+   }
+  },
   "COB|VERA Helper|1.1": {
    "J5": {
     "pairs": [

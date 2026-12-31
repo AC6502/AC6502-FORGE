@@ -9,7 +9,7 @@ keep the parts they were made and tested with.
 | Part | Values | Footprint | Part number |
 |---|---|---|---|
 | Resistor, 1/6 W | 330, 1k, 10k, 47k, 100k, 1M (4.7k in the catalog) | `R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal` | Yageo `MFR-12FTF52-*` |
-| Ceramic capacitor | 100 nF, 1 µF, 2.2 nF, 22 pF (3.3 nF, 33 pF in the catalog) | `C_Disc_D5.0mm_W2.5mm_P2.50mm` | KYOCERA AVX SR series: SR205C104KAR, SR205E105MAR, SR155C222KAR, SR151A220JAR |
+| Ceramic capacitor | 100 nF, 1 µF, 2.2 nF, 1 nF, 22 pF (3.3 nF, 33 pF in the catalog) | `C_Disc_D5.0mm_W2.5mm_P2.50mm` | KYOCERA AVX SR series: SR205C104KAR, SR205E105MAR, SR155C222KAR, SR155C102KAR, SR151A220JAR |
 | Electrolytic | 10 µF | `CP_Radial_D4.0mm_P1.50mm` | Panasonic EEA-GA1C100 |
 | Small-signal diode | BAT85 (Schottky), 1N914 | `D_DO-35_SOD27_P7.62mm_Horizontal` | Vishay BAT85S-TR, onsemi 1N914 |
 | NPN transistor | 2N3904 | `TO-92_Inline` | onsemi 2N3904BU |

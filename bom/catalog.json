@@ -511,6 +511,22 @@
   "review": null,
   "jameco": null
  },
+ "1nF|disc-p2.5": {
+  "id": "1nF|disc-p2.5",
+  "desc": "1nF, disc-p2.5",
+  "uses": 1,
+  "mpn": "SR155C102KAR",
+  "mfr": "KYOCERA AVX",
+  "digikey": "478-5217-ND",
+  "digikey_stock": 1024,
+  "mouser": "581-SR155C102KAR",
+  "mouser_stock": null,
+  "lcsc": null,
+  "other": null,
+  "note": null,
+  "review": null,
+  "jameco": null
+ },
  "2.2nF|disc-p2.5": {
   "id": "2.2nF|disc-p2.5",
   "desc": "2.2nF, disc-p2.5",
