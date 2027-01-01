@@ -270,7 +270,7 @@ every opening has round-number sizes.
 | A socket that carries a module | 2.0 mm | 1.0 mm | owner, 2026-11-29: breathing room |
 | An HC-49 crystal | 0.5 mm, as a slot with round ends | half the slot's width | 0.35–0.48 on 8 tops; 0.5 was meant (owner) |
 | An LCD window | 1.0 mm | 1.0 mm | KIM Keypad LCD Helper |
-| A keyboard window, round all its keys | 1.9 mm across, 1.6 mm front to back | 1.0 mm | ACE, COB Keyboard Helper (owner: to be tried on the KIM Board) |
+| A keyboard window, round all its keys | 1.9 mm across, 1.6 mm front to back | 1.0 mm | ACE, COB Keyboard Helper; the KIM Board's top fits with it (owner, 2027-01-01) |
 
 **Openings close together become one** (owner): where two openings would leave less than 3 mm of acrylic between
 them, that acrylic is cut away; each keeps its own shape elsewhere. Keys that sit together become one rectangular
